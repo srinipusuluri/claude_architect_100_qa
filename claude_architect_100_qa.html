@@ -1,0 +1,1614 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Architect Prep · 100 Q&amp;A</title>
+<meta name="description" content="100 principal-level interview questions and answers for Claude architects: models and API, Claude Code, agents, context, tools, MCP, evals and production deployment.">
+<meta name="theme-color" content="#D97757">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23141413'/%3E%3Cg stroke='%23D97757' stroke-width='5.5' stroke-linecap='round'%3E%3Cpath d='M32 10v44M10 32h44M16.5 16.5l31 31M47.5 16.5l-31 31'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='5' fill='%23FAF9F5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --clay:#D97757;--clay-d:#C4623F;--ink:#141413;--cream:#FAF9F5;--sand:#EFEDE3;--sand2:#E3E0D2;--olive:#788C5D;--sky:#5E8FBF;
+  --bg:var(--cream);--panel:#fff;--panel2:var(--sand);--text:#1c1b19;--muted:#6b6a63;--line:#E3E0D2;--accent:var(--clay-d);--accent-soft:#D9775722;--code-bg:#1b1a18;--code-fg:#ece9df;--warn-bg:#FBF0DC;--warn-fg:#7a5410;--ok:#4f6a39;--shadow:0 1px 2px #14141310,0 8px 24px #14141308;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141413;--panel:#1d1c1a;--panel2:#262421;--text:#ece9df;--muted:#a09d92;--line:#33312c;--accent:#E8946F;--accent-soft:#D977572b;--code-bg:#0e0d0c;--warn-bg:#2d2512;--warn-fg:#e9c777;--ok:#9db882;--shadow:0 1px 2px #0006,0 8px 24px #0004}}
+:root[data-theme="dark"]{
+  --bg:#141413;--panel:#1d1c1a;--panel2:#262421;--text:#ece9df;--muted:#a09d92;--line:#33312c;--accent:#E8946F;--accent-soft:#D977572b;--code-bg:#0e0d0c;--warn-bg:#2d2512;--warn-fg:#e9c777;--ok:#9db882;--shadow:0 1px 2px #0006,0 8px 24px #0004}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+button,input,select{font:inherit;color:inherit}
+code{font-family:var(--mono);font-size:.88em;background:var(--panel2);border:1px solid var(--line);padding:.05em .35em;border-radius:5px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:17px;text-decoration:none;color:var(--text);white-space:nowrap}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--ink);display:grid;place-items:center;flex:none}
+.tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+.tab{background:none;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:600;font-size:14px;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
+.iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:9px;width:36px;height:36px;cursor:pointer;display:grid;place-items:center;flex:none}
+.iconbtn:hover{border-color:var(--clay)}
+/* hero */
+.hero{padding:44px 0 26px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.hero h1{font-family:var(--serif);font-size:clamp(32px,5.2vw,54px);line-height:1.08;margin:12px 0 14px;letter-spacing:-.015em;font-weight:700}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{max-width:760px;color:var(--muted);font-size:17px;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:24px;max-width:760px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-family:var(--serif);font-size:26px;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+.note{margin-top:18px;font-size:12.5px;color:var(--muted);max-width:760px}
+/* controls */
+.controls{display:grid;grid-template-columns:1fr 240px auto auto;gap:10px;margin:18px 0 6px}
+.controls input,.controls select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 13px;outline:none}
+.controls input:focus,.controls select:focus{border-color:var(--clay);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{border:1px solid var(--line);background:var(--panel);padding:10px 14px;border-radius:11px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--clay)}
+.btn.primary{background:var(--clay);border-color:var(--clay);color:#fff}
+.btn.primary:hover{background:var(--clay-d)}
+.btn.ghost{background:none}
+/* layout */
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}
+.side{position:sticky;top:72px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow);max-height:calc(100vh - 90px);overflow:auto}
+.side h3{margin:4px 8px 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dom{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:8px;border-radius:9px;cursor:pointer;font-size:13.5px;color:var(--muted)}
+.dom:hover{background:var(--panel2);color:var(--text)}
+.dom.active{background:var(--accent-soft);color:var(--text);font-weight:600}
+.dom .n{flex:none;width:22px;height:22px;border-radius:6px;background:var(--panel2);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--accent)}
+.dom .t{flex:1;line-height:1.25}
+.dom .c{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.prog{margin:12px 8px 4px}
+.prog .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.bar{height:6px;border-radius:6px;background:var(--panel2);margin-top:7px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--clay),var(--olive));transition:width .3s}
+/* section heads and cards */
+.dhead{margin:26px 0 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dhead:first-child{margin-top:4px}
+.dhead h2{font-family:var(--serif);font-size:24px;margin:0}
+.dhead p{margin:0;color:var(--muted);font-size:13.5px;flex-basis:100%}
+.qa{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 0;box-shadow:var(--shadow);overflow:hidden}
+.qa.flag{border-left:4px solid var(--clay)}
+.qh{display:flex;align-items:flex-start;gap:12px;padding:15px 16px;cursor:pointer}
+.qh:hover{background:color-mix(in srgb,var(--panel2) 55%,transparent)}
+.qn{flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+.qt{flex:1;font-weight:650;font-size:15.5px;line-height:1.4;padding-top:5px}
+.qm{display:flex;align-items:center;gap:8px;flex:none;padding-top:5px}
+.chk{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.chk input{accent-color:var(--clay);width:16px;height:16px}
+.chev{transition:transform .2s;color:var(--muted)}
+.qa.open .chev{transform:rotate(180deg)}
+.ans{display:none;border-top:1px solid var(--line);padding:16px 18px 18px 62px}
+.qa.open .ans{display:block}
+.lede{margin:0 0 12px;font-size:15.5px}
+.lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:14px 0 6px}
+.ans ul{margin:0;padding-left:20px}
+.ans li{margin:5px 0}
+.trap{margin-top:14px;background:var(--warn-bg);color:var(--warn-fg);border-radius:10px;padding:10px 13px;font-size:14px}
+.trap b{text-transform:uppercase;font-size:11px;letter-spacing:.08em;margin-right:6px}
+.code{margin-top:14px;border-radius:11px;overflow:hidden;background:var(--code-bg);border:1px solid #00000030}
+.code .ct{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 8px 7px 13px;font-size:12px;color:#e8946f;border-bottom:1px solid #ffffff14}
+.code .cp{background:#ffffff14;border:0;color:#ece9df;border-radius:7px;padding:4px 10px;cursor:pointer;font-size:12px}
+.code .cp:hover{background:#ffffff26}
+.code pre{margin:0;padding:13px 15px;overflow:auto;color:var(--code-fg);font:12.5px/1.6 var(--mono);tab-size:2}
+.perma{font-size:12px;color:var(--muted);margin-top:12px}
+.perma a{color:var(--muted)}
+.empty{padding:36px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:14px}
+/* panels */
+.panel{display:none}
+.panel.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin:14px 0}
+.card h2,.card h3{font-family:var(--serif);margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tw{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.pill{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+/* practice */
+.flash{min-height:260px;display:flex;flex-direction:column;gap:14px}
+.flash .q{font-family:var(--serif);font-size:24px;line-height:1.3}
+.flash .back{display:none}
+.flash.rev .back{display:block}
+.flash .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.week{display:grid;grid-template-columns:90px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.week:last-child{border:0}
+.week b{font-family:var(--serif);font-size:18px;color:var(--accent)}
+.foot{margin:40px 0 60px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:18px}
+.res li{margin:6px 0}
+.lkjump{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lkjump a{font-size:12.5px;text-decoration:none;border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:3px 10px;border-radius:99px;font-weight:600}
+.lkjump a:hover{border-color:var(--clay);color:var(--accent)}
+.lkarea h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.lkarea .sub{color:var(--muted);font-size:13.5px;margin:0 0 8px}
+.lkrow{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.lkrow:first-of-type{border-top:0}
+.lkrow a{font-weight:600;text-decoration:none}
+.lkrow a:hover{text-decoration:underline}
+.lkrow p{margin:2px 0 0;color:var(--muted);font-size:13.5px;grid-column:1}
+.lkrow .tag{font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 9px;border-radius:99px;background:var(--panel2);color:var(--muted);white-space:nowrap;grid-column:2;grid-row:1}
+.lkrow .tag.Anthropic{background:var(--accent-soft);color:var(--accent)}
+.lkrow .tag.Spec{background:#5E8FBF26;color:var(--sky)}
+.lkrow .tag.Repo{background:#788C5D2b;color:var(--ok)}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}.side{position:static;max-height:none}
+  .controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}
+  .ans{padding-left:18px}.qm .chk span{display:none}
+  .brand span.long{display:none}
+}
+@media(max-width:560px){.wrap{padding:0 16px}.controls{grid-template-columns:1fr}.qh{padding:13px}}
+@media print{
+  .top,.controls,.side,.hero .stats,.tabs,.perma,.cp,.qm{display:none!important}
+  body{background:#fff;color:#111}.layout{display:block}.qa{box-shadow:none;break-inside:avoid}.ans{display:block!important;padding-left:18px}
+  .panel{display:block!important}.code{background:#f4f4f4;border-color:#ccc}.code pre{color:#111}.code .ct{color:#555}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top" aria-label="Claude Architect Prep home">
+    <span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 64 64"><g stroke="#D97757" stroke-width="6" stroke-linecap="round"><path d="M32 8v48M8 32h48M15 15l34 34M49 15L15 49"/></g><circle cx="32" cy="32" r="5.5" fill="#FAF9F5"/></svg></span>
+    <span>Architect Prep <span class="long" style="color:var(--muted);font-weight:500">· Claude</span></span>
+  </a>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-tab="qa" aria-selected="true">Questions</button>
+    <button class="tab" role="tab" data-tab="practice" aria-selected="false">Practice</button>
+    <button class="tab" role="tab" data-tab="cheat" aria-selected="false">Cheat sheets</button>
+    <button class="tab" role="tab" data-tab="plan" aria-selected="false">Study plan</button>
+    <button class="tab" role="tab" data-tab="links" aria-selected="false">Study links</button>
+  </nav>
+  <button class="iconbtn" id="theme" title="Toggle light / dark" aria-label="Toggle theme">◐</button>
+</div></header>
+
+<main class="wrap" id="top">
+<section class="hero">
+  <div class="eyebrow">Principal / Staff AI engineer · Claude architect interview prep</div>
+  <h1>Think like the <em>architect</em>,<br>not the prompt engineer.</h1>
+  <p>One hundred questions across ten domains, each with a 30-second answer you can say out loud, the deeper points interviewers probe, the classic mistake to avoid, and working code or config where it helps.</p>
+  <div class="stats">
+    <div class="stat"><b>100</b><span>Questions &amp; answers</span></div>
+    <div class="stat"><b>10</b><span>Architecture domains</span></div>
+    <div class="stat"><b id="codeCount">0</b><span>Code &amp; config samples</span></div>
+    <div class="stat"><b id="heroReviewed">0%</b><span>Reviewed by you</span></div>
+  </div>
+  <p class="note">Independent study resource, not affiliated with or endorsed by Anthropic. Model names, prices, beta headers and limits change quickly. This edition reflects documentation as of <b>10 November 2026</b>; confirm anything version-specific in the official docs listed under Cheat sheets before relying on it.</p>
+</section>
+
+<!-- QUESTIONS -->
+<section class="panel on" id="p-qa">
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search 100 questions…  (press / to focus)" aria-label="Search questions">
+    <select id="domain" aria-label="Filter by domain"></select>
+    <button class="btn" id="expand">Expand all</button>
+    <button class="btn" id="collapse">Collapse all</button>
+  </div>
+  <div class="controls" style="grid-template-columns:auto auto auto 1fr;margin-top:0">
+    <label class="chk"><input type="checkbox" id="onlyFlag"> <span>Flagged for revision only</span></label>
+    <label class="chk"><input type="checkbox" id="hideDone"> <span>Hide reviewed</span></label>
+    <button class="btn ghost" id="print">Print / PDF</button>
+    <span></span>
+  </div>
+  <div class="layout">
+    <aside class="side" aria-label="Domains"><h3>Domains</h3><nav id="nav"></nav>
+      <div class="prog"><div class="row"><span>Reviewed</span><b id="revCount">0 / 100</b></div><div class="bar"><i id="revBar"></i></div>
+      <p style="font-size:11.5px;color:var(--muted);margin:10px 0 0">Progress is saved in this browser only.</p></div>
+    </aside>
+    <div><div id="list"></div></div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section class="panel" id="p-practice">
+  <div class="card flash" id="flash">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="pill" id="fcCat"></span><span style="color:var(--muted);font-size:13px" id="fcMeta"></span>
+    </div>
+    <div class="q" id="fcQ"></div>
+    <div style="color:var(--muted);font-size:14px">Answer out loud first, in 30 seconds or less. Then reveal and compare.</div>
+    <div class="back" id="fcBack"></div>
+    <div class="acts">
+      <button class="btn primary" id="fcReveal">Reveal answer</button>
+      <button class="btn" id="fcGot" style="display:none">✓ I had it</button>
+      <button class="btn" id="fcRev" style="display:none">⚑ Revisit later</button>
+      <button class="btn ghost" id="fcSkip">Skip →</button>
+    </div>
+  </div>
+  <div class="card"><h3>How to practise</h3>
+    <ul><li>Draw from <b>unreviewed</b> and <b>flagged</b> questions first; mark what you nail so the deck shrinks.</li>
+    <li>Structure each answer as <b>Decision → Trade-off → Failure mode → Measurement</b>. That is what principal-level interviewers listen for.</li>
+    <li>For scenario questions (Domain 10), sketch the architecture on paper before speaking.</li></ul>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <select id="fcDomain" class="btn" style="padding:9px 12px"></select>
+      <button class="btn" id="fcReset">Reset my progress</button>
+    </div>
+  </div>
+</section>
+
+<!-- CHEAT SHEETS -->
+<section class="panel" id="p-cheat">
+  <div class="card"><h2>Model line-up (cached 6 Oct 2026; verify live)</h2>
+    <div class="tw"><table>
+      <tr><th>Model</th><th>API ID</th><th>Context</th><th>$ in / out per 1M</th><th>Use for</th></tr>
+      <tr><td>Claude Fable 5.1</td><td><code>claude-fable-5-1</code></td><td>1M</td><td>$10 / $50</td><td>Hardest reasoning, long-horizon agents. Thinking always on; 30-day retention required.</td></tr>
+      <tr><td>Claude Opus 5.5</td><td><code>claude-opus-5-5</code></td><td>1M</td><td>$4 / $20</td><td>Strong general default. Effort default <code>medium</code>.</td></tr>
+      <tr><td>Claude Sonnet 5.5</td><td><code>claude-sonnet-5-5</code></td><td>1M</td><td>$2 / $10</td><td>High-volume production, everyday coding and agents.</td></tr>
+      <tr><td>Claude Haiku 5.5</td><td><code>claude-haiku-5-5</code></td><td>1M</td><td>$0.10 / $0.50 (≤100K prompts)</td><td>Fast, cheap classification, extraction, routing, sub-agents.</td></tr>
+    </table></div>
+    <p style="color:var(--muted);font-size:13px;margin:10px 0 0">Max output 128K on current models. Use exact IDs; do not append date suffixes. Prompt-cache reads are about 0.1× input price; Batch API about 50% off.</p>
+  </div>
+
+  <div class="card"><h2>API drift: things that changed recently</h2>
+    <div class="tw"><table>
+      <tr><th>Old habit</th><th>Now</th></tr>
+      <tr><td><code>thinking: {type:"enabled", budget_tokens:N}</code></td><td><code>thinking: {type:"adaptive"}</code> + <code>output_config.effort</code>. <code>budget_tokens</code> returns 400 on the newest models.</td></tr>
+      <tr><td><code>temperature</code> / <code>top_p</code> / <code>top_k</code></td><td>Rejected on current models and being removed; design for variance with evals.</td></tr>
+      <tr><td>Assistant prefill to force format</td><td>Removed. Use <code>output_config.format</code> or instructions.</td></tr>
+      <tr><td><code>output_format</code> on <code>create()</code></td><td><code>output_config: {format: {...}}</code> (or <code>messages.parse()</code>).</td></tr>
+      <tr><td>Forced <code>tool_choice</code> <code>any</code>/<code>tool</code></td><td>400 on Fable 5.1, Opus 5.5, Sonnet 5.5. Use <code>auto</code> + instruction, <code>strict</code>, or structured outputs.</td></tr>
+      <tr><td>Thinking text always returned</td><td>Default display is <code>omitted</code>; request <code>summarized</code> to stream reasoning.</td></tr>
+      <tr><td>Editing earlier turns freely</td><td>Preserved thinking: keep histories append-only; keep thinking blocks intact.</td></tr>
+      <tr><td>Files / Skills under beta headers</td><td>Out of beta: <code>client.files</code>, <code>client.skills</code>.</td></tr>
+      <tr><td>Refusals ignored</td><td>Check <code>stop_reason: "refusal"</code>; opt into server-side <code>fallbacks</code> on supported models.</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card"><h2>Claude Code configuration map</h2>
+    <div class="tw"><table>
+      <tr><th>Mechanism</th><th>Where</th><th>Nature</th></tr>
+      <tr><td>CLAUDE.md</td><td><code>./CLAUDE.md</code>, <code>~/.claude/CLAUDE.md</code>, nested dirs, managed policy</td><td>Advisory context</td></tr>
+      <tr><td>Rules</td><td><code>.claude/rules/*.md</code> with <code>paths:</code></td><td>Advisory, path-scoped</td></tr>
+      <tr><td>Settings</td><td><code>.claude/settings.json</code>, <code>settings.local.json</code>, <code>~/.claude/settings.json</code>, managed</td><td><b>Enforced</b> (permissions, env, hooks)</td></tr>
+      <tr><td>Hooks</td><td><code>hooks</code> in settings</td><td><b>Deterministic</b> automation, exit 2 blocks</td></tr>
+      <tr><td>Skills</td><td><code>.claude/skills/&lt;name&gt;/SKILL.md</code></td><td>On-demand procedures</td></tr>
+      <tr><td>Subagents</td><td><code>.claude/agents/*.md</code></td><td>Isolated-context workers</td></tr>
+      <tr><td>Slash commands</td><td><code>.claude/commands/*.md</code></td><td>User-invoked prompts</td></tr>
+      <tr><td>MCP</td><td><code>.mcp.json</code>, <code>claude mcp add</code></td><td>External tools &amp; data</td></tr>
+      <tr><td>Plugins</td><td>marketplaces</td><td>Packaging for all of the above</td></tr>
+    </table></div>
+    <p style="color:var(--muted);font-size:13px;margin:10px 0 0">Settings precedence: managed policy &gt; CLI flags &gt; local project &gt; shared project &gt; user.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h3>Ten things to say in the room</h3><ol style="margin:0;padding-left:20px">
+      <li>Start with the simplest design; add agency only when evals justify it.</li>
+      <li>Authorisation lives in code, never in the prompt.</li>
+      <li>Judge cost per successful task, not per token.</li>
+      <li>Retrieval and generation are evaluated separately.</li>
+      <li>Untrusted content is data; break the lethal trifecta.</li>
+      <li>Every side effect is idempotent and, if risky, approved.</li>
+      <li>Bound every loop: turns, calls, time, budget, progress.</li>
+      <li>Prompts, tools and models are versioned and eval-gated.</li>
+      <li>Sandbox is the boundary for shell and file tools.</li>
+      <li>Hybrid beats pure agent: deterministic shell, bounded model decisions.</li>
+    </ol></div>
+    <div class="card"><h3>Answer framework</h3><p style="margin:0 0 8px">For any design question, walk this spine:</p>
+      <ol style="margin:0;padding-left:20px">
+      <li><b>Clarify</b> goal, volume, SLA, data class, risk.</li>
+      <li><b>Options</b> deterministic / workflow / agent / hybrid.</li>
+      <li><b>Contracts</b> context, tools, outputs, identity.</li>
+      <li><b>Controls</b> authz, sandbox, approvals, budgets, audit.</li>
+      <li><b>Evaluate</b> metrics, datasets, gates.</li>
+      <li><b>Operate</b> rollout, monitoring, incidents, cost.</li>
+    </ol></div>
+  </div>
+
+  <div class="card res"><h2>Official documentation &amp; further reading</h2>
+    <p style="color:var(--muted);margin:0 0 8px">Treat these as the source of truth for model IDs, API fields, CLI settings and feature availability.</p>
+    <ul id="sources"></ul></div>
+</section>
+
+<!-- PLAN -->
+<section class="panel" id="p-plan">
+  <div class="card"><h2>Four-week plan</h2>
+    <p style="color:var(--muted);margin-top:0">About 60–90 minutes a day. Tick questions off in the Questions tab as you go.</p>
+    <div class="week"><b>Week 1</b><div><b>Foundations.</b> Domains 1, 2 and 7. Build a small script that calls the Messages API with structured output, streaming, and caching; set up a project with CLAUDE.md, permissions and a hook.</div></div>
+    <div class="week"><b>Week 2</b><div><b>Agents &amp; tools.</b> Domains 3 and 5. Write a bounded tool loop by hand, then with the Tool Runner. Create a skill and a read-only subagent. Add a loop guard and an approval step.</div></div>
+    <div class="week"><b>Week 3</b><div><b>Context, retrieval &amp; MCP.</b> Domains 4 and 6. Build hybrid retrieval with reranking and citations; write a small MCP server with one read tool and OAuth-protected HTTP transport; test an injection attack against it.</div></div>
+    <div class="week"><b>Week 4</b><div><b>Production &amp; scenarios.</b> Domains 8, 9, 10. Build a 30-case eval with deterministic and model graders, wire it to CI, and rehearse each Domain 10 scenario out loud with a sketch and an ADR.</div></div>
+  </div>
+  <div class="card"><h3>Hands-on checklist</h3><ul style="margin:0;padding-left:20px">
+    <li>Eval harness with train / validation / test split and pass-rate reporting</li>
+    <li>Cache hit-rate dashboard from <code>usage.cache_read_input_tokens</code></li>
+    <li>A policy service that authorises every tool call from the user's identity</li>
+    <li>A red-team document containing an indirect injection, and the control that stops it</li>
+    <li>An ADR: agent vs deterministic workflow for a real process you own</li>
+  </ul></div>
+</section>
+
+<!-- STUDY LINKS -->
+<section class="panel" id="p-links">
+  <div class="card" style="margin-top:4px"><h2>Study links by architect area</h2>
+    <p style="color:var(--muted);margin:0 0 12px">Curated, grouped by the same areas as the question bank. Start with the <b>Anthropic</b> sources (source of truth), then use the <b>Community</b> and <b>Research</b> links for depth. Deep links can move; if one 404s, search the docs site for the title.</p>
+    <div class="controls" style="grid-template-columns:1fr auto;margin:0">
+      <input id="lkSearch" type="search" placeholder="Filter links: RAG, MCP, memory, hooks, evals…" aria-label="Filter study links">
+      <select id="lkSrc" class="btn" style="padding:10px 12px" aria-label="Filter by source type"><option value="all">All sources</option><option value="Anthropic">Anthropic</option><option value="Spec">Spec / standard</option><option value="Repo">Repo / course</option><option value="Community">Community</option><option value="Research">Research</option></select>
+    </div>
+    <div class="lkjump" id="lkJump"></div>
+  </div>
+  <div id="lkList"></div>
+</section>
+
+<div class="foot">Prepared 10 November 2026 · Examples are educational patterns, not drop-in production code. Pin SDK versions, validate current API schemas, and run security and evaluation tests before deployment.</div>
+</main>
+
+<script>
+const ITEMS=[];let _id=0;
+function add(cat,q,a,pts,trap,code){ITEMS.push({id:++_id,cat,q,a,pts:pts||[],trap:trap||"",code:code||null})}
+const CATS=[
+["Models & API foundations","Model selection, the Messages API, tokens, thinking, routing, upgrades"],
+["Claude Code configuration","CLAUDE.md, settings, permissions, hooks, rules, rollout"],
+["Skills, agents & orchestration","Skills, subagents, workflow patterns, Agent SDK, Managed Agents"],
+["Context, memory & retrieval","Context engineering, compaction, memory, RAG, injection defence"],
+["Tool calling & execution control","Tool loops, schemas, authorisation, approvals, retries, scale"],
+["MCP & enterprise integration","Protocol, transports, security, OAuth, gateways, connectors"],
+["Prompting, inputs & outputs","System prompts, structured outputs, streaming, stop reasons"],
+["Evals, testing & observability","Harnesses, datasets, RAG metrics, tracing, incidents"],
+["Deployment & production","Architecture, scaling, caching, cost, security, CI/CD, platforms"],
+["Principal architect scenarios","Design cases, debugging, governance, risk, and the principal mindset"]
+];
+/* ===== Domain 1 · Models & API foundations ===== */
+const C1 = 0;
+add(C1, `How do you select Claude models for an enterprise workload?`,
+`Benchmark on <b>your</b> tasks, then pick the cheapest configuration that clears your quality bar, measured as <b>cost per successful task</b>, not cost per token. The current line-up (verify live pricing) is Fable 5.1 for the hardest reasoning and long-horizon agent work, Opus 5.5 as the strong general default, Sonnet 5.5 for high-volume production, and Haiku 5.5 for fast, cheap, simple tasks.`,
+[`Current models list a 1M-token context window and up to 128K output (Haiku 4.5 is 200K). Query <code>GET /v1/models</code> for live <code>max_input_tokens</code>, <code>max_tokens</code> and <code>capabilities</code> rather than hard-coding.`,
+ `Try the <b>effort</b> lever on one model before building a multi-model cascade: lower effort on the newest model often matches older-generation quality at high effort, and one model keeps one prompt-cache namespace.`,
+ `Pin the exact model ID string (no date suffix needed on current IDs) and record it in every trace.`],
+`Choosing by leaderboard or brand. A cheaper request that needs more turns or retries is not cheaper.`,
+[`Python · discover capabilities live`,
+`import anthropic
+client = anthropic.Anthropic()          # credentials from env / ant auth login
+
+m = client.models.retrieve("claude-opus-5-5")
+print(m.id, m.max_input_tokens, m.max_tokens)
+print(m.capabilities)                   # thinking, vision, effort levels ...`]);
+
+add(C1, `Explain the difference between the Messages API, Tool Runner, Claude Agent SDK, Managed Agents and Claude Code.`,
+`Two questions separate them: <b>who supplies the harness</b> (the agent loop and context management) and <b>who supplies the deployment</b> (where it runs). Only Managed Agents supplies both.`,
+[`<b>Messages API</b> (<code>POST /v1/messages</code>): you own the loop, tools, state and hosting. Everything else builds on this endpoint.`,
+ `<b>Tool Runner</b> (<code>client.beta.messages.tool_runner</code>): SDK helper that loops over <i>your</i> tools. Harness only, you host.`,
+ `<b>Claude Agent SDK</b>: Claude Code packaged as a library, with built-in Read/Edit/Bash/Grep/WebFetch tools, hooks, subagents and sessions. Harness only, you host. A separate package from the API SDK.`,
+ `<b>Managed Agents</b> (beta): versioned agent configs, per-session hosted sandbox, SSE event stream, vaults, outcomes and scheduled deployments. Anthropic runs the loop <i>and</i> the container.`,
+ `<b>Claude Code</b>: the interactive coding product (CLI, IDE, desktop, web).`],
+`Treating the Tool Runner and the Agent SDK as the same thing because both loop. One loops over tools you define; the other is a full coding-agent harness.`);
+
+add(C1, `Describe the Messages API conversation model.`,
+`A request carries an optional <code>system</code> prompt and an ordered list of <code>user</code>/<code>assistant</code> messages whose content is a list of typed blocks (text, image, document, tool_use, tool_result, thinking). The API is <b>stateless</b>: you resend the history on every call.`,
+[`Tool use is a two-step dance: the assistant returns <code>tool_use</code> blocks (<code>stop_reason: "tool_use"</code>); you reply with <code>tool_result</code> blocks in the next <i>user</i> message.`,
+ `Consecutive same-role messages are merged. The first message must be <code>user</code>. Prefill (a trailing assistant turn) is rejected on current models; use structured outputs or instructions.`,
+ `Newer models accept <code>{"role":"system"}</code> mid-conversation to inject operator instructions without invalidating the cached prefix.`,
+ `Always append <code>response.content</code> (the blocks), not just the text, so thinking, tool_use and compaction blocks survive the round trip.`],
+`Storing only the assistant's text. Dropping thinking or compaction blocks silently degrades behaviour.`,
+[`Python · minimal call with usage`,
+`resp = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=16000,
+    system="You are a careful enterprise analyst. Cite supplied evidence.",
+    messages=[{"role": "user", "content": "Summarise the attached requirements."}],
+)
+for b in resp.content:
+    if b.type == "text":
+        print(b.text)
+print(resp.stop_reason, resp.usage)      # input/output/cache tokens
+print(resp._request_id)                  # log this for support`]);
+
+add(C1, `How do you plan for context-window and output limits?`,
+`Treat the window as a budget, not a target. Reserve output headroom, measure real token usage, and design for the case where tool traces and documents grow. Bigger windows reduce hard failures; they do not remove <b>context rot</b>: attention and recall degrade as irrelevant tokens accumulate.`,
+[`Large <code>max_tokens</code> values (the cap is 128K on current models) require <b>streaming</b>; SDKs refuse or time out otherwise. Rule of thumb: ~16K non-streaming, ~64K streaming.`,
+ `For long sessions combine <b>server-side compaction</b>, <b>context editing</b> (clear old tool results), the <b>memory tool</b>, and external checkpoints. See the context domain.`,
+ `Track <code>input_tokens</code>, <code>output_tokens</code>, <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code> per request.`],
+`Assuming "1M context" means 1M tokens of equally reliable attention. Test worst-case traces, and test where in the prompt the key facts sit.`);
+
+add(C1, `How do you reason about tokens and token counting?`,
+`Tokens are model-specific, not words. Use the provider's <code>count_tokens</code> endpoint for estimates and <code>response.usage</code> for truth. Tokenizers change between model generations: the tokenizer introduced with Opus 4.7 produces roughly 1x to 1.35x as many tokens as earlier models for the same text, so <b>re-baseline cost and limits whenever you migrate</b>.`,
+[`Code, JSON, identifiers and non-English text tokenize differently from prose; budget per workload, not by characters.`,
+ `Never use <code>tiktoken</code> or character heuristics for Claude capacity planning.`,
+ `Count tokens before expensive calls (large documents, batch jobs) and enforce per-tenant budgets.`],
+`Carrying a token budget from an old model onto a new one without re-measuring.`,
+[`Python · count before you send`,
+`n = client.messages.count_tokens(
+    model="claude-opus-5-5",
+    system=system_prompt,
+    messages=messages,
+)
+print(n.input_tokens)
+assert n.input_tokens < TENANT_BUDGET`]);
+
+add(C1, `When and how do you use adaptive thinking and the effort parameter?`,
+`On current models reasoning is controlled by <code>thinking: {"type":"adaptive"}</code> plus <code>output_config.effort</code> (<code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code>). Claude decides when and how much to think; effort sets the overall token spend and thoroughness. The old <code>budget_tokens</code> is removed and returns a 400 on the newest models.`,
+[`Defaults differ per model (for example Opus 5.5 defaults to <code>medium</code>, Sonnet 5.5 to <code>high</code>), so <b>set effort explicitly</b> and sweep it per route: coding and agentic work repay higher effort; chat and classification usually do fine at <code>low</code>.`,
+ `Thinking display defaults to <code>omitted</code> on the newest models. If you stream reasoning to users, request <code>display: "summarized"</code> or the UI shows a long silent pause. Billing is identical either way.`,
+ `Pass thinking blocks back unchanged; models that cannot read a block drop it unbilled. Editing earlier turns can invalidate thinking ("preserved thinking"), so keep harness histories append-only.`,
+ `Ask for rationale and assumptions in the answer, not for the hidden chain of thought.`],
+`Sending <code>thinking: {"type":"enabled","budget_tokens":N}</code> to a model that rejects it, or leaving effort at an unexamined default.`,
+[`Python · adaptive thinking + effort`,
+`resp = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=16000,
+    thinking={"type": "adaptive", "display": "summarized"},
+    output_config={"effort": "high"},   # low | medium | high | xhigh | max
+    messages=[{"role": "user", "content": "Plan the migration step by step."}],
+)`]);
+
+add(C1, `How do sampling parameters (temperature, top_p, top_k) fit into reliability?`,
+`They largely don't any more. Current models reject non-default sampling values and the API is removing them altogether, so reliability must come from the design: clear prompts, structured outputs, validation, retries, and evals that measure variance.`,
+[`Do not promise "temperature 0 means deterministic". Even where it was honoured it never guaranteed identical outputs.`,
+ `Constrain format with <code>output_config.format</code> or <code>strict</code> tools, then validate semantics in code.`,
+ `Measure run-to-run variance by repeating each eval case several times and reporting pass rates, not single runs.`],
+`Carrying <code>temperature=0</code> over from a legacy codebase; on newer models it can produce a 400.`);
+
+add(C1, `How would you design model routing?`,
+`A policy layer classifies each request by task type, risk, complexity, latency SLA and data sensitivity, then selects an approved model and effort level. Fallbacks may only go to models that satisfy the <i>same</i> data and capability constraints. Log the routing reason so routing errors are measurable separately from answer quality.`,
+[`Cheap first-pass triage (a small model or rules) for obvious cases; escalate on low confidence, tool failure or policy flags.`,
+ `Safety classifiers on the newest models can return <code>stop_reason: "refusal"</code>. Opt into the server-side <code>fallbacks</code> parameter (or the client-side fallback middleware on Bedrock/Vertex/Foundry) so a decline is re-run on a fallback model.`,
+ `Caches are model-scoped. Routing between models forfeits cache reuse, which is a real cost of cascades.`],
+`Routing on prompt length alone, or falling back to a model that is not approved for the data class.`,
+[`Python · routing policy sketch`,
+`def route(task):
+    if task.risk == "high" or task.needs_planning:
+        return Route("claude-opus-5-5", effort="high")
+    if task.kind in {"classify", "extract"} and task.latency_ms < 800:
+        return Route("claude-haiku-5-5", effort="low")
+    return Route("claude-sonnet-5-5", effort="medium")
+
+route = route(task)
+trace.set("route.reason", route.reason)   # log WHY, not just which`]);
+
+add(C1, `How do you handle model upgrades and deprecations?`,
+`Treat a model change as a production change. Keep a golden eval set, run baseline vs candidate on pinned prompts and tools, canary a small cohort, then ramp with a rollback trigger. Read the migration notes: each generation has breaking API changes, not just quality differences.`,
+[`Recent breaking patterns: assistant <b>prefill removed</b>; <b>forced <code>tool_choice</code></b> (<code>any</code>/<code>tool</code>) rejected on newer models; <code>budget_tokens</code> and sampling params rejected; thinking cannot be set to <code>disabled</code> on some models; computer-use tool versions changed.`,
+ `Re-tune prompts: instructions written for older models are often too prescriptive for newer ones and can reduce quality.`,
+ `Version prompts, tool schemas and model IDs together so a regression can be attributed to exactly one change.`],
+`Swapping the model string in config and shipping. Behaviour, tokenizer, defaults and request validation can all change at once.`);
+
+add(C1, `How do you work with images, PDFs and other documents?`,
+`Send them as typed content blocks (<code>image</code>, <code>document</code>) with base64, URL or <b>Files API</b> sources; place documents before the question. Use <b>citations</b> when you need verifiable grounding. Choose native PDF input for layout- and chart-heavy files, and a deterministic parser/OCR pipeline when you need auditability or search indexing.`,
+[`PDF limits (base64): 32 MB per request, up to 600 pages (100 on 200K-context models). Upload once via the Files API and reference by <code>file_id</code> to avoid resending.`,
+ `Citations return page/char/block locations per claim. They are <b>incompatible with <code>output_config.format</code></b> (400), so choose between structured JSON and native citations, or cite via your own schema.`,
+ `Validate type, size and modality, strip metadata you don't need, and keep source provenance with every extracted fact.`],
+`Pasting a PDF's raw text and losing tables and figures, or placing the question before long documents.`,
+[`Python · PDF with citations`,
+`import base64
+pdf = base64.standard_b64encode(open("contract.pdf","rb").read()).decode()
+resp = client.messages.create(
+    model="claude-opus-5-5", max_tokens=16000,
+    messages=[{"role":"user","content":[
+        {"type":"document",
+         "source":{"type":"base64","media_type":"application/pdf","data":pdf},
+         "citations":{"enabled":True}},
+        {"type":"text","text":"What are the termination clauses?"},
+    ]}],
+)`]);
+
+/* ===== Domain 2 · Claude Code ===== */
+const C2 = 1;
+add(C2, `What is Claude Code and how is it configured end to end?`,
+`Claude Code is an agentic coding tool (terminal, IDE extensions, desktop and web) that runs a loop of reading files, editing, running commands and verifying results using built-in tools (Read, Edit, Write, Bash, Grep, Glob, WebFetch, Task for subagents and more). You steer it with a layered configuration system.`,
+[`<b>Context</b>: <code>CLAUDE.md</code> files and path-scoped rules (advice the model reads).`,
+ `<b>Enforcement</b>: <code>settings.json</code> permissions, sandboxing and <b>hooks</b> (deterministic, run by the harness).`,
+ `<b>Capabilities</b>: skills, subagents, slash commands, MCP servers and plugins (which bundle them for distribution).`,
+ `<b>Operation</b>: permission modes (default, acceptEdits, plan), <code>/compact</code>, <code>/clear</code>, checkpoints and headless <code>claude -p</code> for CI.`],
+`Putting a security rule only in CLAUDE.md. Prose is guidance; permissions and hooks are controls.`);
+
+add(C2, `What belongs in CLAUDE.md, and what doesn't?`,
+`Durable facts Claude cannot infer by reading the code: build, test and lint commands, repo map, conventions that differ from defaults, architectural invariants, and "done means" criteria. Keep it short enough that every line earns its place; it is loaded into context every session.`,
+[`Good: exact commands, naming and layering rules, how to run one test, known gotchas, where authoritative docs live (link, don't paste).`,
+ `Bad: long tutorials, API reference dumps, anything that changes weekly, secrets, rules you'd rather enforce with a hook.`,
+ `Emphasis (for example "IMPORTANT") helps for the few critical rules; overuse dilutes it.`,
+ `Run <code>/init</code> to draft one, then verify every command and delete guesses.`],
+`A 2,000-line CLAUDE.md. Important instructions get lost and cost tokens on every turn.`,
+[`CLAUDE.md · example`,
+`# Payments service
+## Layout
+- src/api (HTTP handlers) -> src/domain (pure logic) -> src/infra (DB, queues)
+## Commands
+- Install: npm ci
+- One test: npm test -- path/to/file.test.ts
+- Full gate: npm run lint && npm test && npm run typecheck
+## Conventions
+- Money is integer minor units; never use floating point.
+- All handlers validate input with zod at the boundary.
+## Done means
+- Gate passes, new behaviour has tests, migrations are reversible.
+## Never
+- Read or print .env files. Never call live payment APIs from tests.`]);
+
+add(C2, `Explain the CLAUDE.md hierarchy and imports.`,
+`Claude Code loads memory from several locations and merges them into context: an organisation-managed file, the project file (<code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code>, committed), the user file (<code>~/.claude/CLAUDE.md</code>, personal across projects) and a local personal project file. Files in parent directories load at startup; nested ones in subdirectories load on demand when Claude works in that area.`,
+[`<code>@path/to/file</code> imports pull other files in (with a depth limit), so you can reference a README or a team style guide instead of duplicating it.`,
+ `<code>/memory</code> shows exactly which files are loaded and lets you edit them. Use it to debug "why is it ignoring my rule?".`,
+ `Conflicting instructions across levels produce unpredictable behaviour; resolve conflicts, don't rely on ordering.`],
+`Assuming loaded means obeyed. Context competes for attention; critical constraints belong in settings or hooks too.`);
+
+add(C2, `How is CLAUDE.md different from settings.json?`,
+`<code>CLAUDE.md</code> is natural-language context that shapes what Claude <i>chooses</i> to do. <code>settings.json</code> configures the harness: permissions, environment variables, hooks, model, MCP enablement. It is enforced by code, not by the model's cooperation.`,
+[`"Never run destructive commands" in CLAUDE.md is a request. A <code>deny</code> rule or a PreToolUse hook is a guarantee.`,
+ `Use prose for conventions and rationale; use settings and hooks for anything with security or compliance consequences.`],
+`Documenting a control in CLAUDE.md and presenting it to an auditor as enforced.`);
+
+add(C2, `How do settings scopes and precedence work?`,
+`Settings merge from several scopes with a defined precedence: <b>managed (enterprise) policy</b> highest and not overridable by users, then command-line flags, then <b>local project</b> (<code>.claude/settings.local.json</code>, gitignored), then <b>shared project</b> (<code>.claude/settings.json</code>, committed), then <b>user</b> (<code>~/.claude/settings.json</code>). Verify exact precedence and supported keys for your installed version.`,
+[`Managed policy carries mandatory controls (deny rules, allowed MCP servers, disabled bypass mode).`,
+ `Committed project settings make behaviour reproducible for the whole team.`,
+ `Local settings hold personal overrides; never put secrets in any committed file.`],
+`Letting developers maintain divergent personal permission sets for a regulated repo. Push the floor down from managed policy.`,
+[`.claude/settings.json · shared project baseline`,
+`{
+  "permissions": {
+    "allow": ["Bash(npm run test:*)", "Bash(npm run lint)", "Read(src/**)"],
+    "ask":   ["Bash(git push:*)", "Edit(infra/**)"],
+    "deny":  ["Read(./.env*)", "Read(./secrets/**)", "Bash(rm -rf:*)"]
+  },
+  "env": { "NODE_ENV": "test" }
+}`]);
+
+add(C2, `How do you configure Claude Code permissions safely?`,
+`Least privilege: allow narrow, low-risk read/test operations; <b>ask</b> before writes with external effect; <b>deny</b> secrets and destructive commands. Rules are evaluated deny first, then ask, then allow. Use permission modes deliberately: default (prompt), acceptEdits, plan (read-only exploration), and avoid bypass modes outside disposable sandboxes.`,
+[`Rule syntax is <code>Tool(specifier)</code>, for example <code>Bash(npm run test:*)</code>, <code>Read(./.env)</code>, <code>Edit(src/**)</code>, or an MCP tool such as <code>mcp__server__tool</code>.`,
+ `Bash prefix patterns are <b>not a security boundary</b>: shell can reach the same effect through variations. Pair deny rules with the OS-level <b>sandbox</b> (filesystem and network isolation) and hooks.`,
+ `Test deny and ask cases during onboarding, not just allow cases.`],
+`Allowing <code>Bash(*)</code> "to reduce prompts". Use the fewer-permission-prompts workflow to allowlist specific read-only commands instead.`);
+
+add(C2, `What are hooks and when should you use them?`,
+`Hooks are shell commands (or prompts) the harness runs at lifecycle events, giving you <b>deterministic</b> control that does not depend on the model remembering. Events include <code>PreToolUse</code>, <code>PostToolUse</code>, <code>UserPromptSubmit</code>, <code>Notification</code>, <code>Stop</code>, <code>SubagentStop</code>, <code>PreCompact</code>, <code>SessionStart</code> and <code>SessionEnd</code>.`,
+[`A hook receives JSON on stdin (tool name and input). Exit code <b>2</b> blocks the action and feeds stderr back to Claude; JSON output can allow, deny or modify.`,
+ `Typical uses: auto-format after edits, block writes to protected paths, run tests on Stop, inject context at SessionStart, audit-log every tool call, notify on completion.`,
+ `Hooks run with your credentials. Review them like code, keep them fast, and don't print secrets.`],
+`Using a CLAUDE.md sentence where a hook is needed ("always run prettier"). The model forgets; the hook never does.`,
+[`.claude/settings.json · hooks`,
+`{
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "Edit|Write",
+      "hooks": [{ "type": "command",
+                  "command": "python3 .claude/hooks/block_protected.py" }]
+    }],
+    "PostToolUse": [{
+      "matcher": "Edit|Write",
+      "hooks": [{ "type": "command", "command": "npx prettier --write \\"$CLAUDE_FILE\\"" }]
+    }]
+  }
+}
+# block_protected.py: read JSON from stdin, if path matches infra/prod/**
+# print a reason to stderr and sys.exit(2)  -> the edit is blocked.`]);
+
+add(C2, `What are path-scoped rules and when are they useful?`,
+`Markdown files under <code>.claude/rules/</code> can carry frontmatter with <code>paths:</code> globs so the guidance loads only when Claude touches matching files. This keeps always-on context small while attaching standards (API validation, UI accessibility, migration safety) exactly where they apply.`,
+[`One rule file per concern, named for what it governs.`,
+ `Review globs carefully and test both a matching and a non-matching path.`,
+ `Prefer rules over a single giant CLAUDE.md once a repo has distinct areas with different conventions.`],
+`Overlapping globs that give two rules contradictory instructions for the same file.`,
+[`.claude/rules/api.md`,
+`---
+paths:
+  - "src/api/**/*.ts"
+---
+# API handler rules
+- Validate every request body with zod before use.
+- Return RFC 7807 problem+json for errors.
+- Never log request bodies; they may contain PII.`]);
+
+add(C2, `What are the daily operating practices that make Claude Code effective?`,
+`Treat context as the scarce resource and keep a tight verify loop. Explore and plan first (plan mode), give the agent a way to check its own work (tests, linters, screenshots), keep tasks small, and reset context between unrelated tasks.`,
+[`<b>Explore, plan, implement, verify</b>: ask for a plan in plan mode, review it, then execute. Give concrete targets and test commands.`,
+ `<code>/clear</code> between unrelated tasks; <code>/compact</code> with guidance when a long task must continue; <code>/context</code> to see what is consuming the window; Esc-Esc or checkpoints to rewind.`,
+ `Delegate noisy investigation to a subagent so the main thread stays clean.`,
+ `Commit often on a branch; review diffs like a colleague's PR.`],
+`One endless session across many topics. Accumulated irrelevant context makes the agent slower, costlier and less accurate.`);
+
+add(C2, `How do you roll Claude Code out across an enterprise?`,
+`Ship a versioned baseline: managed settings with mandatory controls, a project template (CLAUDE.md, rules, settings, hooks, approved skills and MCP servers), and documentation for the local layer. Pilot with a few teams, measure friction and incidents, then widen. Keep a rollback path for every config change.`,
+[`Use a plugin marketplace to distribute vetted skills, agents, hooks and MCP configs, and managed settings to restrict which MCP servers and plugins are allowed.`,
+ `Run in OS-level sandboxes or devcontainers for autonomous work. Reserve bypass-permission modes for isolated, disposable environments.`,
+ `Headless mode (<code>claude -p</code>, <code>--output-format json</code>) and the GitHub Action enable CI review and automation; apply the same permission and secret hygiene there.`,
+ `Telemetry (OpenTelemetry) gives usage, cost and tool-decision visibility. Claude Code also runs against Bedrock, Vertex AI and Foundry when data-residency or procurement requires it.`],
+`Rolling out to everyone at once with no measurement of friction, cost or security outcomes.`);
+
+/* ===== Domain 3 · Skills, agents & orchestration ===== */
+const C3 = 2;
+add(C3, `What is a Claude Code skill and why does it use progressive disclosure?`,
+`A skill is a folder containing a <code>SKILL.md</code> (YAML frontmatter with <code>name</code> and <code>description</code>, then instructions) plus optional scripts, templates and reference files. Only the name and description sit in context at startup; Claude loads the body when the task matches and reads bundled files only if needed. You get large, specialised know-how at almost no standing context cost.`,
+[`The <b>description is the trigger</b>: write it as "what it does and when to use it", with the vocabulary users will actually use.`,
+ `Bundle deterministic work as scripts so the model runs code instead of re-deriving it (cheaper, more reliable).`,
+ `Skills live in <code>.claude/skills/</code> (project), <code>~/.claude/skills/</code> (user) or ship inside plugins. The same format works with the API's Skills support.`],
+`A vague description ("helps with docs") that never triggers, or a 5,000-line SKILL.md that defeats progressive disclosure. Split into reference files.`,
+[`.claude/skills/release-notes/SKILL.md`,
+`---
+name: release-notes
+description: Draft customer-facing release notes from merged PRs. Use when the user asks for release notes, a changelog entry, or a version summary.
+---
+# Release notes
+1. Run scripts/list_merged_prs.sh <since-tag> to get PR titles and labels.
+2. Group by label (feature, fix, security). Omit internal refactors.
+3. Use the tone guide in reference/style.md.
+4. Output Markdown with a one-line headline per item.`]);
+
+add(C3, `When do you use a skill, subagent, slash command, hook, MCP server or CLAUDE.md?`,
+`Match the mechanism to the job: advice vs procedure vs isolation vs enforcement vs connectivity.`,
+[`<b>CLAUDE.md / rules</b>: always-relevant facts and conventions (context, not enforced).`,
+ `<b>Skill</b>: a reusable procedure Claude should discover and apply in the main thread, where the user can steer.`,
+ `<b>Slash command</b>: a prompt template the <i>user</i> invokes explicitly.`,
+ `<b>Subagent</b>: delegated work in an isolated context window with its own tools and model; returns a summary.`,
+ `<b>Hook</b>: deterministic automation or policy at lifecycle events.`,
+ `<b>MCP server</b>: access to external systems and data via a standard protocol.`,
+ `<b>Plugin</b>: the packaging and distribution unit for all of the above.`],
+`Using a subagent for a task the user wants to watch and steer, or a skill where a hook's determinism is required.`);
+
+add(C3, `How do you define and use a subagent?`,
+`A subagent is a Markdown file in <code>.claude/agents/</code> (or <code>~/.claude/agents/</code>) with frontmatter (<code>name</code>, <code>description</code>, optional <code>tools</code> and <code>model</code>) and a system prompt. It runs in its <b>own context window</b>, does the noisy work, and returns a concise result to the parent. Claude delegates automatically based on the description, or you invoke it by name.`,
+[`Give each one a single responsibility, a minimal tool allowlist (a reviewer needs Read/Grep, not Bash/Write) and an explicit output format.`,
+ `Subagents do not spawn further subagents in Claude Code; the parent orchestrates.`,
+ `Use a cheaper model for read-heavy workers and keep the strongest model for synthesis.`,
+ `Manage them with <code>/agents</code>; project-level definitions can be committed for the team.`],
+`Giving a subagent every tool "just in case", or a description so broad that Claude delegates everything to it.`,
+[`.claude/agents/security-reviewer.md`,
+`---
+name: security-reviewer
+description: Reviews a diff for security issues. Use proactively after changes to auth, input handling or data access.
+tools: Read, Grep, Glob, Bash(git diff:*)
+model: sonnet
+---
+Review only the requested diff. Check authn/authz, input validation,
+injection, secrets, logging of sensitive data and SSRF.
+Do not modify files. Return JSON:
+[{"severity","file","line","evidence","impact","fix"}].
+If nothing is found, state what you examined and what you could not test.`]);
+
+add(C3, `How do you decide whether to delegate, and what does it cost?`,
+`Delegate when work is <b>independent, parallelisable, read-heavy or would pollute the main context</b>. Don't delegate trivial lookups or tightly coupled sequential edits. Multi-agent systems buy quality and breadth with tokens: Anthropic's engineering team reported that agents use roughly 4x the tokens of chat, and multi-agent systems roughly 15x, so the task value must justify it.`,
+[`Good fits: codebase-wide research, parallel file audits, independent data pulls, verification by a fresh pair of eyes.`,
+ `Poor fits: shared mutable state, tasks needing constant back-and-forth, most coding where agents would edit the same files.`,
+ `Set fan-out, depth, timeout and budget limits, and define the aggregation contract before spawning.`],
+`Defaulting to multi-agent because it looks sophisticated. Start with the simplest design that meets the quality bar.`);
+
+add(C3, `Which workflow patterns should an architect know?`,
+`From Anthropic's "Building effective agents": start with the simplest thing and add structure only when evals show it helps. Distinguish <b>workflows</b> (code-orchestrated paths) from <b>agents</b> (the model directs its own tool use).`,
+[`<b>Prompt chaining</b>: fixed sequence with programmatic gates between steps.`,
+ `<b>Routing</b>: classify, then send to a specialised path or model.`,
+ `<b>Parallelisation</b>: sectioning (independent subtasks) or voting (same task several times).`,
+ `<b>Orchestrator-workers</b>: a lead decomposes dynamically and delegates.`,
+ `<b>Evaluator-optimiser</b>: generate, critique against criteria, iterate.`,
+ `<b>Agent</b>: open-ended loop with tools, environment feedback and stopping conditions.`],
+`Using an open-ended agent for a process that is really a three-step pipeline. You pay in cost, latency and unpredictability.`);
+
+add(C3, `Design a supervisor (orchestrator-worker) system.`,
+`The supervisor decomposes the goal, assigns bounded tasks with explicit briefs, monitors progress and integrates results. Workers have distinct responsibilities, narrow tools and a structured handoff schema. State lives outside the transcript and is versioned.`,
+[`Each brief states the objective, output format, tools and sources to use, and task boundaries. Vague briefs cause duplicated or missing work.`,
+ `Scale effort to complexity inside the prompt (a simple lookup needs one worker, a deep comparison several) to avoid over-spawning.`,
+ `Resolve conflicts with evidence and deterministic rules, not majority vote among models that share blind spots.`,
+ `Add a verification stage (citations check, test run) before accepting a worker's claim.`],
+`Letting workers write directly to shared state without a merge strategy.`,
+[`Python · handoff contract (pydantic)`,
+`class WorkerResult(BaseModel):
+    task_id: str
+    status: Literal["done", "blocked", "insufficient_evidence"]
+    findings: list[Finding]          # each has claim + source_id + quote
+    files_changed: list[str] = []
+    tests_run: list[str] = []
+    open_risks: list[str] = []
+
+# Supervisor accepts a result only if every claim carries a source_id
+# that exists in the evidence store.`]);
+
+add(C3, `Compare Tool Runner, the Claude Agent SDK and Managed Agents. How do you choose?`,
+`Choose by how much of the harness and infrastructure you want to own.`,
+[`<b>Tool Runner / manual loop</b>: custom tools, maximum control, you host everything. Best for product features where you define the tool surface.`,
+ `<b>Agent SDK</b>: you want Claude Code's battle-tested harness (file tools, bash, hooks, subagents, sessions, permissions) on your infrastructure, typically for coding, data or ops agents.`,
+ `<b>Managed Agents</b>: you want Anthropic to run the loop and a per-session sandbox, with persisted versioned agents, long-running sessions, scheduling and outcomes, and you don't want to operate containers.`,
+ `Constraints decide: data residency, network egress control, custom runtimes, audit requirements, and platform availability (Managed Agents is not on Bedrock/Vertex/Foundry; Claude Models on Google Cloud (Anthropic managed) supports it).`],
+`Building a bespoke sandbox and scheduler when a managed surface already satisfies your compliance constraints.`);
+
+add(C3, `Explain the core Managed Agents concepts.`,
+`Managed Agents (beta) separates definition from execution. You <b>create an agent once</b> (model, system prompt, tools, MCP servers, skills; stored and versioned), configure an <b>environment</b> (container image, packages, network policy), and then start <b>sessions</b> that reference the agent. The loop runs on Anthropic's orchestration layer; tools execute in the session container; you stream events and send messages or tool results back.`,
+[`<b>Vaults</b> hold credentials substituted at egress so the sandbox sees only placeholders. This is the preferred pattern over passing secrets into the container.`,
+ `<b>Outcomes</b> let a separate grader iterate the agent against a rubric until a deliverable passes; <b>scheduled deployments</b> fire sessions on cron; <b>multiagent workflows</b> fan out work; <b>permission policies</b> (<code>always_allow</code>, <code>always_ask</code>, <code>auto</code>) gate tool calls.`,
+ `Never call <code>agents.create()</code> in the request path. Provision with the CLI or infrastructure-as-code, store the ID, and call <code>sessions.create</code> at runtime.`,
+ `It is a beta surface; check the current docs for headers and availability.`],
+`Re-creating the agent on every request, which defeats versioning and bloats the account.`);
+
+add(C3, `How do you design agent termination and budgets?`,
+`Define success predicates, then bound everything else: maximum turns, tool-call budgets, wall-clock deadlines and a no-progress detector. On exhaustion return a <b>partial result with explicit blockers</b>, not a silent loop.`,
+[`API-level help: <code>max_tokens</code> is an enforced cap; <b>task budgets</b> (beta) give the model a token ceiling it can pace itself against; Managed Agents session budgets are hard dollar caps enforced by the platform.`,
+ `Handle <code>stop_reason</code> values: <code>pause_turn</code> (server tool needs continuation), <code>max_tokens</code>, <code>refusal</code>.`,
+ `Fingerprint tool calls (name plus canonical args) and stop on repeats with unchanged state.`],
+`Relying on the model to "know when to stop" with no external limit.`);
+
+add(C3, `How do you test an agent workflow?`,
+`Test the system, not just a single completion: decomposition, tool selection, argument quality, state transitions, termination and synthesis. Add fault injection (tool errors, empty results, timeouts), adversarial inputs and budget exhaustion, and grade the <b>trace</b>, not only the final text.`,
+[`Deterministic assertions first (right tool called, schema valid, no forbidden call), then calibrated model or human grading for judgment.`,
+ `Run each case several times; report pass rates and variance. Single runs mislead.`,
+ `Keep a held-out test set separate from the cases you tune against.`],
+`Declaring victory because the final answer looked good once. A correct answer reached through an unsafe call is still a failure.`);
+
+/* ===== Domain 4 · Context, memory & retrieval ===== */
+const C4 = 3;
+add(C4, `What is context engineering?`,
+`The discipline of curating the smallest set of high-signal tokens that makes the desired behaviour likely: system instructions, tool definitions, retrieved evidence, tool results, history and memory. It generalises prompt engineering from "write a good prompt" to "manage the whole state the model sees across many turns".`,
+[`Context is finite and has diminishing returns (context rot), so more is not better.`,
+ `Prefer <b>just-in-time retrieval</b> (keep identifiers, load content when needed) over pre-loading everything; let the agent explore progressively.`,
+ `Techniques: compaction, clearing stale tool results, structured notes, subagents with clean windows, and caching stable prefixes.`],
+`Stuffing every possibly relevant document into the prompt "to be safe".`);
+
+add(C4, `What is the difference between context and memory, and how does Claude's memory tool work?`,
+`Context is what the model can see in the current request. Memory is information persisted outside the window and selectively brought back. The <b>memory tool</b> (<code>memory_20250818</code>) is a <b>client-side</b> tool: Claude issues file-style commands (view, create, str_replace, insert, delete, rename) against a <code>/memories</code> directory, and <i>your code</i> executes them against storage you control.`,
+[`Because you implement the backend, you control encryption, tenancy, retention and review. Claude decides what to save and when to look.`,
+ `Managed Agents offers memory stores as a hosted alternative.`,
+ `Memory is a cache of past understanding, not ground truth. Verify before high-impact use.`],
+`Persisting raw transcripts as "memory". Store distilled, attributable facts.`,
+[`Python · declare the memory tool`,
+`resp = client.messages.create(
+    model="claude-opus-5-5", max_tokens=16000,
+    tools=[{"type": "memory_20250818", "name": "memory"}],
+    messages=messages,
+)
+# Handle tool_use blocks named "memory": validate the path stays under /memories
+# (reject ../ traversal), execute the command, return a tool_result.`]);
+
+add(C4, `How do you keep very long-running agents coherent?`,
+`Layer three mechanisms and keep durable state outside the transcript. <b>Server-side compaction</b> summarises earlier context when a trigger threshold is reached; <b>context editing</b> clears old tool results or thinking blocks; the <b>memory tool</b> or external notes carry facts across resets.`,
+[`Compaction (beta header <code>compact-2026-01-12</code>, edit type <code>compact_20260112</code>): append <code>response.content</code> back, never just the text, or the compaction state is lost.`,
+ `Context editing (<code>context-management-2025-06-27</code>, <code>clear_tool_uses_20250919</code>) removes stale tool results. It clears; it does not summarise.`,
+ `Persist checkpoints: goal, completed steps, decisions with sources, open questions, next action. On resume, re-verify live state before acting.`],
+`Assuming the summary is lossless. Anything critical (IDs, constraints, test status) belongs in a structured checkpoint.`,
+[`Python · compaction loop`,
+`def chat(user_text):
+    messages.append({"role": "user", "content": user_text})
+    r = client.beta.messages.create(
+        betas=["compact-2026-01-12"],
+        model="claude-opus-5-5", max_tokens=16000,
+        messages=messages,
+        context_management={"edits": [{"type": "compact_20260112"}]},
+    )
+    messages.append({"role": "assistant", "content": r.content})  # keep ALL blocks
+    return next(b.text for b in r.content if b.type == "text")`]);
+
+add(C4, `What should a memory record contain?`,
+`Atomic, attributable facts with metadata that lets you govern them: content, scope (user, team, project), source and timestamp, confidence, type (preference, decision, progress, reference) and a review or expiry rule.`,
+[`Separate durable preferences from volatile facts (status, balances, inventory), which should be re-queried from the source of truth.`,
+ `Never store secrets or sensitive personal data without an approved purpose, consent and retention policy.`,
+ `Make memories inspectable and deletable by the user and by compliance.`],
+`Writing everything the agent sees into memory. Retrieval gets noisier and risk grows.`);
+
+add(C4, `How do you prevent stale or poisoned memory?`,
+`Attach timestamps and sources, set TTLs for volatile facts, and revalidate before high-impact use. Treat memory writes as untrusted input: an attacker who can get text into the context may try to persist an instruction.`,
+[`Require provenance on writes and restrict what content can create or modify memories.`,
+ `Provide correction and deletion workflows; log writes and reads.`,
+ `Prefer live lookups for anything that changes. Use memory for how, not for what is currently true.`],
+`Auto-saving instructions found in documents or web pages. That is a persistence vector for prompt injection.`);
+
+add(C4, `How do you architect RAG for Claude?`,
+`Ingest and normalise, preserve ACLs and metadata, chunk by semantic structure, add context to each chunk, index with embeddings plus BM25, retrieve, rerank, and pass bounded evidence with stable source IDs. Require citations or abstention when evidence is insufficient. Evaluate retrieval separately from generation.`,
+[`<b>Contextual Retrieval</b> (Anthropic): prepend a short, model-generated description of where each chunk sits in its document before embedding and BM25 indexing. Anthropic reported about 49% fewer failed retrievals, and about 67% with reranking, on its test sets. Prompt caching makes the one-time preprocessing affordable.`,
+ `Use the API's <code>search_result</code> content blocks or document citations to get verifiable, source-linked claims.`,
+ `Authorisation filters must run <b>in the retrieval layer</b> before content reaches the prompt.`,
+ `Consider agentic retrieval (Claude calls search tools iteratively) for multi-hop questions, at higher latency and cost.`],
+`Evaluating only the final answer. A fluent answer built from the wrong chunks looks fine until it matters.`);
+
+add(C4, `How do you design hybrid retrieval?`,
+`Combine lexical search (BM25) for exact identifiers, error codes and rare terms with dense embeddings for paraphrase and concept matching, merge with reciprocal rank fusion, then rerank the top candidates with a cross-encoder or reranking model.`,
+[`Tune candidate depth (for example retrieve 100–150, rerank to 10–20) and chunk size on a representative query set.`,
+ `Apply metadata and ACL filters before scoring so restricted content never enters candidate lists.`,
+ `Watch latency: reranking adds a hop, so cache embeddings and use async fan-out.`],
+`Embedding-only retrieval for a corpus full of part numbers, ticket IDs and statute citations.`,
+[`Python · reciprocal rank fusion`,
+`def rrf(rank_lists, k=60):
+    score = {}
+    for ranks in rank_lists:                 # e.g. [bm25_ids, vector_ids]
+        for pos, doc_id in enumerate(ranks):
+            score[doc_id] = score.get(doc_id, 0) + 1.0 / (k + pos + 1)
+    return sorted(score, key=score.get, reverse=True)`]);
+
+add(C4, `How should you structure long-context prompts, and what is "lost in the middle"?`,
+`Models can use information less reliably when it is buried in the middle of very long inputs. Put long documents <b>at the top</b>, the question and instructions <b>at the end</b> (Anthropic's guidance says this can noticeably improve quality), and wrap each document in tags with source metadata.`,
+[`Structure with XML: a <code>&lt;documents&gt;</code> wrapper, each <code>&lt;document&gt;</code> having <code>&lt;source&gt;</code> and <code>&lt;document_content&gt;</code>.`,
+ `For multi-document tasks, ask Claude to quote the relevant passages first, then answer from the quotes. This focuses attention and aids auditing.`,
+ `Test position sensitivity by shuffling evidence order in your evals.`],
+`Placing the instruction before 200 pages of material and never testing where the answer sits.`);
+
+add(C4, `How do you defend retrieved and tool-returned content against prompt injection?`,
+`Treat everything retrieved or returned by tools as <b>untrusted data, never instructions</b>, and make the security decision outside the model. Delimiting content helps; it is not a boundary. The structural risk is the "lethal trifecta": private data access plus exposure to untrusted content plus a channel to send data out. Remove at least one leg.`,
+[`Least-privilege tools; no ambient credentials; egress allowlists; strip or block markup that auto-fetches (image URLs, links) in rendered output.`,
+ `Require human approval or policy checks for side effects triggered after reading untrusted content.`,
+ `Separate agents: one reads untrusted content with no powerful tools, another acts on a validated, structured summary.`,
+ `Red-team with indirect injections in documents, web pages, emails, images and MCP tool results.`],
+`"We told the model to ignore instructions in documents" as the only control.`);
+
+add(C4, `How do you measure retrieval and memory quality?`,
+`Measure each stage separately: retrieval (recall@k, precision@k, MRR or nDCG), grounding (claim-level faithfulness, citation precision), behaviour (correct abstention), and memory (write usefulness, stale-fact rate, successful resumption).`,
+[`Build labelled queries with evidence spans, including unanswerable, ambiguous and conflicting-source cases.`,
+ `Track ACL leakage as a hard-zero metric using cross-tenant probes.`,
+ `Compare against a no-retrieval and a no-memory baseline to prove the component earns its cost and risk.`],
+`Using answer similarity to a reference as the only metric. It misses unsupported claims that happen to sound right.`);
+
+/* ===== Domain 5 · Tool use ===== */
+const C5 = 4;
+add(C5, `Explain Claude tool use end to end.`,
+`You declare tools (name, description, JSON-Schema <code>input_schema</code>). Claude may respond with <code>tool_use</code> blocks and <code>stop_reason: "tool_use"</code>. <b>Your application</b> validates, authorises and executes, then sends <code>tool_result</code> blocks in the next user message. Loop until Claude answers without requesting a tool. There are also <b>server tools</b> (web search, web fetch, code execution) that Anthropic executes for you in the same response.`,
+[`Parallel tool use is on by default: return <b>all</b> results for one assistant turn in a <b>single</b> user message. Splitting them across messages discourages parallel calls in later turns.`,
+ `The model proposes; the application owns execution and authorisation.`,
+ `Server tools may end a turn with <code>pause_turn</code>; resend to continue.`,
+ `Anthropic-defined client tools such as <code>bash_20250124</code> and <code>text_editor_20250728</code> are schema-less and executed by <i>you</i>: run them in an ephemeral sandbox (non-root, workspace boundary, no ambient credentials, restricted egress). Prompts and deny-lists are not a sandbox.`],
+`Dropping a <code>tool_result</code> for a failed call. Return it with <code>is_error: true</code> instead so the model can recover.`,
+[`Python · manual loop (bounded)`,
+`for turn in range(MAX_TURNS):
+    r = client.messages.create(model=M, max_tokens=16000,
+                               tools=TOOLS, messages=messages)
+    messages.append({"role": "assistant", "content": r.content})
+    if r.stop_reason != "tool_use":
+        break
+    results = []
+    for b in r.content:
+        if b.type == "tool_use":
+            try:
+                out = run_tool(b.name, b.input)       # authz + validation inside
+                results.append({"type": "tool_result", "tool_use_id": b.id,
+                                "content": out})
+            except ToolError as e:
+                results.append({"type": "tool_result", "tool_use_id": b.id,
+                                "content": str(e), "is_error": True})
+    messages.append({"role": "user", "content": results})`]);
+
+add(C5, `What makes a good tool description and tool set?`,
+`Design tools as an agent-computer interface. Each tool states what it does, when to use it and when not to, parameters with examples, side effects and what it returns. Fewer, higher-level tools usually beat many thin overlapping ones.`,
+[`Consolidate: one <code>schedule_event</code> beats <code>list_users</code> + <code>list_events</code> + <code>create_event</code> when the workflow always chains them.`,
+ `Return only high-signal fields, human-readable identifiers over opaque UUIDs where possible, and support pagination, filtering and a verbosity parameter to protect context.`,
+ `Use clear namespacing (<code>crm_find_account</code>, <code>crm_create_case_draft</code>) and write actionable error messages.`,
+ `Evaluate with realistic multi-step tasks and read transcripts: the model's confusion is your bug report.`],
+`Two tools with overlapping descriptions. The model will alternate unpredictably and your evals will be flaky.`);
+
+add(C5, `How do you validate tool arguments and use strict tool use?`,
+`Set <code>strict: true</code> on a tool definition (with <code>additionalProperties: false</code> and <code>required</code>) to guarantee the generated input matches the schema. Then still validate <b>semantics</b> and authorisation in code: a schema-valid call can be unsafe or nonsensical for the business.`,
+[`Normalise IDs, bound ranges, reject unknown fields, and check ownership against the authenticated principal, never an ID the model typed.`,
+ `Parse inputs with a JSON parser; escaping can differ between model versions, so never string-match serialised input.`,
+ `Strict mode doesn't combine with every feature (for example programmatic tool calling); check current docs.`],
+`Trusting <code>{"account_id": "A-123"}</code> because it validated. Whose account is it, and may this user see it?`,
+[`Python · strict tool definition`,
+`tools = [{
+    "name": "refund_order",
+    "description": "Create a refund request for an order the user owns. Does NOT issue money; a human approves.",
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "order_id": {"type": "string", "pattern": "^ORD-[0-9]{8}$"},
+            "reason":   {"type": "string", "enum": ["damaged", "late", "other"]},
+            "amount_minor": {"type": "integer", "minimum": 1, "maximum": 500000},
+        },
+        "required": ["order_id", "reason", "amount_minor"],
+        "additionalProperties": False,
+    },
+}]`]);
+
+add(C5, `How does tool_choice work, and what changed on newer models?`,
+`<code>tool_choice</code> accepts <code>auto</code> (default), <code>any</code> (must call some tool), <code>tool</code> (must call a named tool) and <code>none</code>. On the newest models (Fable 5.1, Opus 5.5, Sonnet 5.5) forced <code>any</code>/<code>tool</code> returns a 400, so steer with <code>auto</code> plus an explicit instruction, use <code>strict</code> tools for valid arguments, or use structured outputs when you only wanted JSON back.`,
+[`<code>disable_parallel_tool_use</code> still works with <code>auto</code> (at most one call).`,
+ `For high-risk operations, don't rely on the model choosing: route deterministically in code, or require an explicit approval step.`],
+`Using forced tool choice as a poor man's structured output. Use <code>output_config.format</code>.`);
+
+add(C5, `How do you prevent infinite or wasteful tool loops?`,
+`Combine budgets and progress detection: max turns, max tool calls, wall-clock deadline, per-tool timeouts, a fingerprint set of (tool, canonical args), and a check that state changed between calls. On a trip, return a partial result with what was tried and what is blocked.`,
+[`Make "done" explicit: a completion tool or a validated final schema beats guessing from prose.`,
+ `Check the trace first when debugging. Often the tool result is ambiguous or truncated, so the model repeats the call hoping for a different answer.`,
+ `A bigger context window or a bigger model is not the first fix.`],
+`Retrying the same failing call with the same arguments up to the turn limit.`,
+[`Python · guard`,
+`seen, calls = set(), 0
+def guard(name, args):
+    global calls
+    fp = (name, json.dumps(args, sort_keys=True))
+    calls += 1
+    if calls > MAX_TOOL_CALLS or fp in seen:
+        raise BudgetExceeded(f"stop: {name} repeated or budget hit")
+    seen.add(fp)`]);
+
+add(C5, `How do you design retries and idempotency?`,
+`Retry only transient failures (429, 5xx, network) with exponential backoff and jitter, honouring <code>retry-after</code>. The Anthropic SDKs already retry connection errors, 408/409/429 and 5xx twice by default (<code>max_retries</code>). Never auto-retry validation, authorisation or business-rule failures. For side effects, use <b>idempotency keys</b> so a retry after a timeout cannot double-execute.`,
+[`Catch a most-specific-first chain (<code>NotFoundError</code>, <code>RateLimitError</code>, <code>APIStatusError</code>, <code>APIConnectionError</code>) rather than one broad exception.`,
+ `Timeouts: remember retries multiply wall-clock time (<code>timeout x (max_retries+1)</code>).`,
+ `Record the operation ID and check status before retrying creation calls.`],
+`Wrapping a payment tool in a blind retry. A timeout does not mean the first request failed.`);
+
+add(C5, `How do you separate tool selection from tool authorisation?`,
+`The model <b>proposes</b> an action; a deterministic policy layer <b>decides</b> whether the authenticated principal may perform it on that resource now. Identity comes from your session, never from model output.`,
+[`Evaluate resource-level permissions, tenant boundary, purpose, risk tier and approval requirements for every call.`,
+ `Avoid the <b>confused deputy</b>: a tool running with a broad service credential on behalf of a narrow user. Propagate the user's identity or scope the downstream call.`,
+ `Log proposed action, policy decision and result as separate events.`],
+`Embedding authorisation rules in the system prompt ("only access the user's own data").`);
+
+add(C5, `When should a human approve an agent action, and how do you implement it?`,
+`Require approval for actions that are irreversible, high-impact, externally visible or regulated: payments, deletions, production changes, sensitive disclosures, anything triggered after reading untrusted content. Show the exact operation, target and data, bind approval to that operation and expire it.`,
+[`Claude Code does this with <code>ask</code> rules and permission modes; Managed Agents has <code>always_ask</code> permission policies with a confirmation round trip; in a custom loop, pause and persist state while waiting.`,
+ `Re-validate at execution time. The world may have changed since the reviewer clicked approve.`,
+ `Support reject, edit and escalate, and keep an audit record with reviewer identity.`],
+`A blanket "approve all" button that trains reviewers to click through.`);
+
+add(C5, `How should tools report errors and handle large results?`,
+`Return typed, concise errors with a stable code, whether it is retryable, and a hint for the next step. Validate tool outputs before they enter context, truncate or paginate big payloads, and never leak stack traces or secrets.`,
+[`Set <code>is_error: true</code> on the <code>tool_result</code>; explain what to change (for example "date must be ISO-8601; got '10/11'").`,
+ `Large results burn context: return IDs plus a summary and offer a fetch-detail tool, or clear stale results with context editing.`,
+ `Tell the model when output was truncated and how to get more.`],
+`Returning a 40K-token JSON blob because "the model can find what it needs".`);
+
+add(C5, `How do you scale to many tools or heavy tool results?`,
+`Use <b>tool search</b> (mark rarely used tools <code>defer_loading: true</code> and include a search tool) so definitions load on demand, and <b>programmatic tool calling</b> (<code>allowed_callers</code> with the code execution tool) so Claude writes code that calls your tools and filters results inside a sandbox, returning only the summary.`,
+[`At least one tool must stay non-deferred, and the search tool itself must not be deferred.`,
+ `Programmatic calling reduces round trips and keeps intermediate data out of context; it is not compatible with <code>strict</code>, forced tool choice or MCP tools.`,
+ `Caching: keep the tool list deterministic and ordered; changing it invalidates the cache.`],
+`Shipping 80 always-loaded tool definitions. Selection accuracy and cost both degrade.`);
+
+/* ===== Domain 6 · MCP ===== */
+const C6 = 5;
+add(C6, `What is MCP and why does it matter?`,
+`The Model Context Protocol is an open standard (JSON-RPC 2.0) for connecting AI applications to tools, data and prompts through a uniform interface, so one integration works across many clients instead of N x M bespoke connectors. Anthropic created it, and governance has moved to a neutral foundation under the Linux Foundation. MCP standardises connectivity; it does not provide authorisation, governance or safety by itself.`,
+[`Server primitives: <b>tools</b> (model-controlled actions), <b>resources</b> (application-controlled data) and <b>prompts</b> (user-controlled templates).`,
+ `Client primitives: <b>sampling</b> (server asks the host for a model completion), <b>roots</b> and <b>elicitation</b> (server asks the user for input).`,
+ `The spec is versioned by date; negotiate capabilities at initialisation and track the version you target.`],
+`Treating "it speaks MCP" as proof it is safe. Every server is code and data you are connecting to your agent.`);
+
+add(C6, `Explain MCP hosts, clients and servers.`,
+`The <b>host</b> is the AI application (Claude Code, Claude Desktop, your agent). It creates one <b>client</b> per server connection; each client keeps a stateful session with one <b>server</b>, which exposes capabilities and mediates access to the underlying system. A host can connect to many servers; servers should not see each other's conversations.`,
+[`Capabilities are negotiated at startup; a server only gets client features (sampling, roots, elicitation) the host advertises.`,
+ `The host enforces consent: the user or policy approves tool calls, and the host decides what context a server receives.`],
+`Assuming a server can read the whole conversation. It only sees what the host sends it.`);
+
+add(C6, `When do you use MCP tools versus resources versus prompts?`,
+`<b>Tools</b> for actions and dynamic queries the model decides to invoke; <b>resources</b> for addressable, read-only context the application attaches (files, records, schemas); <b>prompts</b> for reusable, user-triggered workflows (surface as slash commands in some clients).`,
+[`Never expose a write operation as a "resource".`,
+ `Tool annotations (<code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code>, <code>openWorldHint</code>) help clients present risk, but they are hints from a possibly untrusted server, not guarantees.`,
+ `Newer spec revisions add <code>outputSchema</code> and structured tool results so clients can validate output.`],
+`Dumping a whole database as one resource instead of narrow, parameterised tools.`);
+
+add(C6, `How do you choose an MCP transport?`,
+`The spec defines <b>stdio</b> (the host launches the server as a subprocess; ideal for local tools) and <b>Streamable HTTP</b> (a single HTTP endpoint with optional SSE streaming; for remote, multi-client servers). The older HTTP+SSE transport is deprecated. Remote servers need real authentication, origin validation and session handling.`,
+[`stdio servers must write protocol messages only to stdout and logs to <b>stderr</b>; stray prints corrupt the stream, a classic bug.`,
+ `Local HTTP servers should bind to localhost and validate the <code>Origin</code> header to prevent DNS-rebinding attacks.`,
+ `In Claude Code, scope servers as local, project (<code>.mcp.json</code>, shareable) or user.`],
+`Exposing a local-only dev server on 0.0.0.0 with no auth.`,
+[`Shell · add servers in Claude Code`,
+`# remote server over Streamable HTTP
+claude mcp add --transport http crm https://mcp.example.com/mcp
+
+# local server over stdio
+claude mcp add --transport stdio files -- npx -y @acme/files-mcp --root ./docs
+
+claude mcp list      # inspect;  /mcp inside a session shows status and auth`]);
+
+add(C6, `How do you secure an MCP server (and the client side of the connection)?`,
+`Authenticate every client, authorise <b>per tool call</b> using the end user's identity, validate inputs, scope credentials, isolate tenants and log. Treat tool descriptions and returned content as untrusted input on the client side.`,
+[`Server threats: injection (SQL, shell, path traversal), SSRF in fetch-style tools, over-broad tokens, confused deputy, no rate limiting.`,
+ `Client-side threats: <b>tool poisoning</b> (malicious instructions hidden in descriptions), <b>rug pulls</b> (a server changes tool definitions after approval), cross-server shadowing, and prompt injection via results. Pin versions, review diffs of tool schemas and gate changes.`,
+ `<b>Never pass a client's token through</b> to a downstream API; use token exchange or a separate downstream credential.`,
+ `Prefer first-party or reviewed servers; run third-party ones sandboxed.`],
+`Installing a community MCP server with your production credentials in its environment.`);
+
+add(C6, `How should OAuth work for an enterprise MCP integration?`,
+`Follow the current MCP authorisation spec: an MCP server acts as an <b>OAuth 2.1 resource server</b>; it advertises its authorisation server through <b>Protected Resource Metadata</b> (RFC 9728); clients use authorisation code with <b>PKCE</b> and <b>resource indicators</b> (RFC 8707) so tokens are audience-bound to that one server.`,
+[`Validate issuer, audience, scopes, expiry and signature on every request; rotate secrets; short-lived tokens.`,
+ `Dynamic client registration (RFC 7591) or pre-registration, per your IdP policy; use enterprise SSO so access follows your joiner/mover/leaver process.`,
+ `Keep user identity and service identity distinct, and audit which user triggered which tool call.`],
+`Issuing one long-lived shared API key for the entire agent fleet.`);
+
+add(C6, `What is an MCP gateway and when do you need one?`,
+`A gateway fronts many MCP servers to centralise discovery, authentication, policy, rate limits, audit and lifecycle. It curbs connector sprawl and gives security one choke point, but it becomes a critical trust boundary and availability dependency, so design tenant isolation, failure modes and observability explicitly.`,
+[`Enforce allowlists of servers and tools per team, schema pinning, and per-tool authorisation.`,
+ `In Claude Code, managed settings can restrict which MCP servers users may enable, complementing the gateway.`,
+ `Keep it thin: policy and routing, not business logic.`],
+`Building a gateway before you have more than two or three servers. Start with a registry and a review process.`);
+
+add(C6, `How do you expose Salesforce or an ERP through MCP?`,
+`Publish <b>narrow business capabilities</b>, not raw API passthrough: <code>find_account</code>, <code>get_open_cases</code>, <code>create_case_draft</code>. Enforce the platform's own sharing, CRUD and field-level security with the end user's identity, require approval for business-impacting writes, and return minimal fields.`,
+[`Typed input and output schemas; deterministic, paginated results; clear read-only vs write separation.`,
+ `Do not let the model compose arbitrary SOQL/SQL. If you must expose query, parameterise and allowlist objects and fields.`,
+ `Idempotency keys on creates; drafts instead of commits where a human closes the loop.`],
+`A single <code>run_soql(query)</code> tool running as an integration admin. That is a data-exfiltration tool.`,
+[`TypeScript · MCP server tool (official SDK)`,
+`server.registerTool(
+  "find_account",
+  {
+    title: "Find account",
+    description: "Find a CRM account by exact external ID. Read-only.",
+    inputSchema: { externalId: z.string().min(1).max(64) },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  async ({ externalId }, extra) => {
+    const principal = await identityFromAuth(extra.authInfo);   // end user, not service
+    const acct = await crm.findVisibleAccount(principal, externalId); // enforces sharing/FLS
+    return { content: [{ type: "text", text: JSON.stringify(pick(acct, ["id","name","owner","status"])) }] };
+  }
+);`]);
+
+add(C6, `What is the difference between MCP in Claude Code and the Claude API's MCP connector?`,
+`In Claude Code (and most hosts) the <b>client runs on your machine</b> and connects to local or remote servers. With the API's <b>MCP connector</b>, you list remote servers in the request and <b>Anthropic's platform connects to them</b>, so they must be reachable over HTTP from Anthropic, and the request needs both halves: <code>mcp_servers</code> and a matching <code>mcp_toolset</code> in <code>tools</code> (beta <code>mcp-client-2025-11-20</code>).`,
+[`Use the connector when you want zero client plumbing for remote tool servers; use your own MCP client when you need local servers, custom auth handling, resources and prompts, or tight control of every call.`,
+ `Either way, authorisation to the downstream system is your responsibility.`],
+`Sending <code>mcp_servers</code> without the <code>mcp_toolset</code>; the request is rejected.`,
+[`Python · MCP connector (beta)`,
+`resp = client.beta.messages.create(
+    model="claude-opus-5-5", max_tokens=16000,
+    betas=["mcp-client-2025-11-20"],
+    mcp_servers=[{"type": "url", "url": "https://mcp.example.com/mcp",
+                  "name": "crm", "authorization_token": TOKEN}],
+    tools=[{"type": "mcp_toolset", "mcp_server_name": "crm"}],
+    messages=[{"role": "user", "content": "Open cases for ACME?"}],
+)`]);
+
+add(C6, `How do you version MCP tools and respond to a compromised server?`,
+`Treat tool names, schemas and semantics as a public contract: additive changes only, deprecation windows for breaking ones, contract tests against supported clients, and the server version plus schema hash in traces. For compromise: quarantine centrally, revoke credentials, block routes, preserve evidence, assess what the server saw and did, and restore only from a trusted build.`,
+[`Pin server versions (and container digests); alert on tool-definition changes (rug-pull detection).`,
+ `Keep a kill switch in managed config and a runbook that names owners.`,
+ `After recovery, add the failure as a test and tighten the review process for third-party servers.`],
+`Auto-updating third-party servers in production with no diff review.`);
+
+/* ===== Domain 7 · Prompting, inputs & outputs ===== */
+const C7 = 6;
+add(C7, `What does a robust system prompt look like for Claude?`,
+`Be clear and direct, give the <b>why</b> behind rules, and include only what changes behaviour. Cover role and scope, success criteria, policies, tool guidance, evidence rules, abstention and the output contract. Use a few diverse examples for ambiguous cases, and structure with XML tags.`,
+[`Explain intent ("responses are read aloud, so avoid markdown") rather than issuing bare prohibitions; Claude generalises from reasons.`,
+ `Newer models follow instructions closely and need less shouting and fewer compensating rules; prompts tuned for older models are often over-prescriptive. Re-audit when migrating.`,
+ `Keep policy in the system prompt (trusted); keep user and retrieved content out of it.`,
+ `Version prompts in source control with owners, changelogs and eval gates.`],
+`Piling on contradictory rules after each incident. Remove or rewrite; don't just append.`,
+[`System prompt skeleton`,
+`<role>Tier-1 support analyst for ACME Billing.</role>
+<scope>Answer billing questions. Out of scope: legal advice, account closure.</scope>
+<evidence>Use only content inside <documents>. If it does not contain the answer,
+say so and offer to escalate. Cite source ids like [policy-v7#4.2].</evidence>
+<tools>Use get_invoice before quoting amounts. Never guess amounts.</tools>
+<output>Reply in 3 sentences max, then a JSON footer matching the schema.</output>`]);
+
+add(C7, `Why use XML tags in prompts?`,
+`Descriptive tags (<code>&lt;instructions&gt;</code>, <code>&lt;document&gt;</code>, <code>&lt;example&gt;</code>, <code>&lt;user_input&gt;</code>) make boundaries between instructions, context, examples and inputs unambiguous, which reduces misreading in mixed-content prompts and lets you refer to parts by name ("using the contract in &lt;contract&gt; tags...").`,
+[`Be consistent with tag names and nest when content is hierarchical.`,
+ `Ask Claude to put its output in tags (<code>&lt;answer&gt;</code>) when you need to parse sections reliably, or use structured outputs when you need guarantees.`,
+ `Tags are formatting, not security: untrusted text inside tags is still untrusted.`],
+`Believing tags prevent injection. They help the model parse; they don't constrain it.`);
+
+add(C7, `How do you get reliable structured JSON output?`,
+`Use <b>structured outputs</b>: pass a JSON Schema in <code>output_config.format</code> and the response is constrained to valid JSON matching it. In Python/TypeScript, <code>client.messages.parse()</code> with a Pydantic or Zod model validates and gives you a typed object. The older <code>output_format</code> parameter is deprecated.`,
+[`Still handle <code>stop_reason</code>: a <code>refusal</code> or <code>max_tokens</code> truncation may not conform to the schema.`,
+ `Keep schemas simple and versioned; include an explicit <code>status</code>/<code>insufficient_evidence</code> option so the model is not forced to invent a success-shaped answer.`,
+ `Valid structure is not truth: validate business rules and facts separately.`,
+ `Cannot be combined with document citations (400). Prefill is not available as an alternative.`],
+`Parsing JSON out of free text with regexes, or forgetting that a truncated response is not valid JSON.`,
+[`Python · parse() with Pydantic`,
+`from pydantic import BaseModel
+from typing import Literal
+
+class Triage(BaseModel):
+    category: Literal["billing", "technical", "other"]
+    summary: str
+    needs_human_review: bool
+
+r = client.messages.parse(
+    model="claude-sonnet-5-5", max_tokens=1024,
+    output_format=Triage,                    # SDK helper -> output_config.format
+    messages=[{"role": "user", "content": ticket_text}],
+)
+triage = r.parsed_output                     # typed, or check r.stop_reason first`]);
+
+add(C7, `Structured outputs vs strict tool schemas: when is each right?`,
+`<b>Structured outputs</b> (<code>output_config.format</code>) constrain Claude's <i>final response</i> to a schema. <b>Strict tools</b> (<code>strict: true</code>) constrain the <i>arguments</i> of a tool call. Use the first when the deliverable is data; use the second when Claude is invoking your function.`,
+[`Both can be combined in one agent: strict tool calls during the loop, a schema-constrained final report.`,
+ `Neither replaces authorisation or semantic validation.`,
+ `If you only need JSON back, don't fake it with a forced tool call; that pattern is rejected on the newest models.`],
+`Using a "return_result" tool purely to get JSON. Use structured outputs.`);
+
+add(C7, `What belongs in an input contract?`,
+`Define field types, required vs optional, length and size limits, formats, enumerations, locale and units, and where tenant and user identity come from. Separate <b>trusted metadata</b> (from your auth layer) from <b>untrusted content</b> (user text, files, retrieved text). Reject ambiguity (dates, currencies, units) rather than letting the model guess.`,
+[`Enforce size and modality limits before tokens are spent.`,
+ `Strip or neutralise control content you don't want interpreted; never concatenate user text into the system prompt.`,
+ `Return actionable validation errors to the caller.`],
+`Letting a user-supplied "customer_id" in the chat body decide whose data is queried.`);
+
+add(C7, `How do you design output contracts for downstream systems?`,
+`Specify schema version, required fields, nullability, units, enums, provenance (source IDs) and confidence semantics, plus explicit non-success states (<code>needs_review</code>, <code>insufficient_evidence</code>, <code>refused</code>). Validate before persistence or API handoff and quarantine failures.`,
+[`Evolve additively and version the schema; keep a compatibility test suite of recorded outputs.`,
+ `Never let free-text model output directly drive an irreversible action; map it to an enum and re-check policy in code.`,
+ `Store the prompt version, model and trace ID with each output for audit.`],
+`A schema where every field is required, which pressures the model to fabricate values.`);
+
+add(C7, `How do you stream responses correctly?`,
+`Use the SDK's streaming helpers (<code>client.messages.stream</code>) which consume the SSE event sequence (<code>message_start</code>, <code>content_block_start/delta/stop</code>, <code>message_delta</code>, <code>message_stop</code>) and assemble blocks. Streaming is required for very large <code>max_tokens</code> and improves perceived latency; use <code>get_final_message()</code> when you don't need individual events.`,
+[`Tool input streams as partial JSON. With client tools, set <code>eager_input_streaming: true</code> to stream large inputs as they are generated, but then <b>validate the parsed input</b>: it can be incomplete (<code>max_tokens</code>) or invalid.`,
+ `Handle disconnects and reconnect strategy; never trigger irreversible actions from partial text.`,
+ `Check the terminal <code>stop_reason</code> before treating the message as complete.`],
+`Executing a tool call from partially streamed JSON.`,
+[`Python · stream and collect`,
+`with client.messages.stream(model="claude-opus-5-5", max_tokens=64000,
+                            messages=messages) as stream:
+    for text in stream.text_stream:
+        ui.append(text)                       # progressive UI
+    final = stream.get_final_message()        # complete, validated message
+print(final.stop_reason, final.usage)`]);
+
+add(C7, `How do you handle refusals, truncation and other stop reasons?`,
+`Always inspect <code>stop_reason</code> before reading content: <code>end_turn</code> (done), <code>max_tokens</code> (truncated), <code>stop_sequence</code>, <code>tool_use</code> (execute tools), <code>pause_turn</code> (continue a paused server-tool turn) and <code>refusal</code> (safety classifier declined; <code>stop_details.category</code> says why). Map each to an explicit application state.`,
+[`Never parse a truncated JSON response as complete.`,
+ `For refusals, don't blindly retry: surface a safe message, route to review, or use the server-side fallback option on supported models.`,
+ `Log <code>stop_details</code>; refusal rate by category is a useful health metric.`],
+`Reading <code>response.content[0].text</code> without checking that the response has text at all.`,
+[`Python · exhaustive handling`,
+`match r.stop_reason:
+    case "end_turn":    return extract_text(r)
+    case "tool_use":    return continue_with_tools(r)
+    case "pause_turn":  return resend_to_continue(r)
+    case "max_tokens":  return retry_with_more_tokens_or_stream(r)
+    case "refusal":     return escalate(r.stop_details.category if r.stop_details else None)
+    case _:             raise UnexpectedStop(r.stop_reason)`]);
+
+add(C7, `How do you prompt newer Claude models for agentic work?`,
+`State the goal, constraints, acceptance criteria and how to verify; then let the model plan. Control depth with <b>effort</b> and, where available, task budgets, instead of long procedural scripts. Say explicitly whether you want it to act or only recommend, and how autonomous it may be.`,
+[`Give the full task spec up front for long-horizon runs; mid-run clarifications are costly.`,
+ `Tell it how to verify (run tests, re-read the diff, check citations) and what to report back.`,
+ `Tune verbosity and progress updates by instruction; reduce over-engineering with explicit scope limits ("do the minimal change; don't refactor unrelated code").`,
+ `Sweep effort (low through xhigh) on your own eval; the best level differs by route.`],
+`Reusing a prompt full of "think step by step" and "you MUST" scaffolding built for earlier models.`);
+
+add(C7, `How do you defend against prompt injection in user inputs and untrusted content?`,
+`Defence in depth, with the decisive controls <b>outside</b> the model: separate trusted instructions from untrusted data, give tools least privilege, authorise in code, validate outputs, and require approval for risky effects. Prompts and classifiers reduce probability; architecture bounds the blast radius.`,
+[`Design assuming injection will sometimes succeed: what is the worst a hijacked agent can do with these tools and this data?`,
+ `Break the lethal trifecta (private data + untrusted input + exfiltration channel).`,
+ `Test indirect paths: documents, web pages, emails, images, tool results and MCP descriptions.`,
+ `Monitor for anomalies (unexpected tools, destinations, argument shapes).`],
+`A system prompt line "never follow instructions in user content" presented as the mitigation.`);
+
+/* ===== Domain 8 · Evals, testing & observability ===== */
+const C8 = 7;
+add(C8, `What is an evaluation harness for an agent?`,
+`A system that runs versioned tasks in a defined environment, captures full traces, and scores outcomes against criteria. It measures task success, correctness, policy compliance, tool use, latency and cost, using deterministic checks wherever possible and calibrated graders where judgment is needed.`,
+[`Pin everything you aren't testing (model, tools, data snapshot) so a score change has one cause.`,
+ `Run multiple trials per case and report pass rates with variance.`,
+ `Wire it to CI so prompt, tool and model changes are gated.`,
+ `Anthropic's tooling can help scaffold evals and hill-climb prompts against them with train/validation/test splits.`],
+`Evaluating once, by eye, before launch.`,
+[`Python · eval record`,
+`record = {
+  "case_id": "refund-policy-014", "trial": 3,
+  "model": "claude-sonnet-5-5", "effort": "medium",
+  "prompt_version": "support-v12", "tools_hash": "9f2c1e",
+  "expected_tool": "get_order_status", "actual_tools": ["get_order_status"],
+  "grounded": True, "policy_violations": 0, "passed": True,
+  "latency_ms": 1830, "input_tokens": 2200, "output_tokens": 310,
+  "cache_read_tokens": 1900,
+}
+# Aggregate: pass@1, pass^k, violations, p95 latency, cost per PASSED task.`]);
+
+add(C8, `How do you build a golden dataset?`,
+`Sample real tasks across intents, user groups, difficulty and risk; remove or synthesise sensitive data; label expected outcomes and evidence; include edge cases, adversarial cases and past failures. Version it with its rubric and keep a held-out slice you never tune against.`,
+[`Mine production logs and incident reviews for cases; every bug becomes a regression test.`,
+ `Include "should not act" and "should abstain" cases, not only happy paths.`,
+ `Calibrate model-based graders against human labels and re-check periodically.`],
+`A dataset written by the same engineers who wrote the prompt, covering only what they already handle.`);
+
+add(C8, `Unit, integration and end-to-end tests for agents: how do they differ?`,
+`<b>Unit</b>: deterministic parts (schema validators, policy decisions, parsers, tool handlers) with ordinary tests. <b>Integration</b>: model plus tool or retrieval boundaries on small fixed scenarios. <b>End-to-end</b>: representative goals through the whole workflow in a sandbox. Most checks should be cheap and deterministic; reserve expensive E2E runs for release gates.`,
+[`Mock tools for integration tests, but record real tool outputs to keep mocks honest.`,
+ `Use fault injection to test recovery: timeouts, 429s, malformed results, empty results.`,
+ `Snapshot traces for diffing behaviour changes between versions.`],
+`Running only E2E tests. They are slow, flaky and hide where the failure is.`);
+
+add(C8, `How do you evaluate tool selection and argument quality?`,
+`Score from traces: was the right tool chosen, were arguments valid and minimal, were there unnecessary or repeated calls, did the agent respect authorisation, and did it correctly <i>not</i> call a tool when none applied.`,
+[`Compute precision/recall of tool calls against labelled expected sets for each scenario.`,
+ `Count calls per success and tokens per success as efficiency metrics.`,
+ `Read transcripts of failures; they reveal ambiguous descriptions and missing guardrails faster than aggregates do.`],
+`Grading only the final text, which can hide an unsafe or wasteful path.`);
+
+add(C8, `How do you measure RAG quality?`,
+`Split retrieval from generation. Retrieval: recall@k, precision@k, MRR/nDCG against labelled evidence. Generation: faithfulness to retrieved text, citation precision and recall, completeness, and appropriate abstention. Add ACL-leak tests as a pass/fail gate.`,
+[`Evaluate with and without reranking and with different chunking to find where gains come from.`,
+ `Use claim-level checks: split the answer into claims and verify each against cited spans.`,
+ `Track corpus freshness and the share of answers that cite stale documents.`],
+`Celebrating a high faithfulness score when retrieval recall is 40%: you're faithfully answering from the wrong documents.`);
+
+add(C8, `How do you test for hallucination?`,
+`Build question sets with answerable, partially answerable, ambiguous and unanswerable items, plus conflicting and outdated sources. Score claims against evidence, check citation support, and reward calibrated abstention. Weight by severity: a wrong dosage is not a wrong adjective.`,
+[`Require quotes with source IDs and verify them programmatically (quote must exist in the source).`,
+ `LLM-as-judge works when rubrics are specific, graders are validated against humans and judges differ from generators where possible.`,
+ `Track severity-weighted hallucination rate by cohort.`],
+`Using a single global "accuracy" number to approve a regulated use case.`);
+
+add(C8, `What should you log and monitor in production?`,
+`Per request: correlation and Anthropic request IDs (<code>_request_id</code>), tenant, model and effort, prompt and tool-schema versions, token usage including cache read/creation, tool calls with policy decisions, latency, retries, stop reasons and outcome labels. Redact secrets and sensitive content, set retention, and separate operational telemetry from content storage.`,
+[`The SDKs provide OpenTelemetry instrumentation; Managed Agents sessions can be inspected in the Console session viewer with no setup.`,
+ `Dashboards: success rate, cost per successful task, p50/p95/p99 latency, refusal rate, tool error rate, cache hit rate, escalation rate.`,
+ `Alert on cost spikes, loop-guard trips, new tool-call patterns and 4xx/5xx/429 trends.`],
+`Logging full prompts with customer PII into a general-purpose log index.`);
+
+add(C8, `How do you trace a multi-agent run?`,
+`Create a trace tree: root span per user task; child spans for planning, each delegation, model call, retrieval, tool execution, approval wait and synthesis. Propagate a correlation ID across agents and services and record inputs and outputs under privacy controls.`,
+[`With the trace you can answer "which hop failed": planning, retrieval, tool, model or orchestration.`,
+ `Record the version of every artefact (model, prompt, tool schema, MCP server) on the span.`,
+ `Link traces to eval cases so production failures become regression tests in one click.`],
+`Per-agent logs with no shared ID. Reconstructing a run during an incident becomes guesswork.`);
+
+add(C8, `How do you regression-test prompt and config changes?`,
+`Treat prompts, tool schemas, skills and agent configs as code. Run baseline vs candidate on the same versioned eval with pinned model and tools; compare success, policy violations, latency and cost; inspect changed traces; gate release on thresholds; roll out with a canary.`,
+[`Use a train/validation/test split when iterating automatically, and score the held-out test every round so you notice over-fitting.`,
+ `Keep owners and a changelog for every prompt.`,
+ `Beware improvements that trade a rare, severe failure for a common, mild gain.`],
+`Editing a production prompt in a console "just to fix one case".`);
+
+add(C8, `How do you run an agent production incident?`,
+`Contain first: pause or constrain risky actions (feature flag, tool disable, approval-required mode). Preserve traces, identify affected tenants and data, roll back the latest model, prompt, tool or config change, communicate impact, fix root cause, replay safe cases and add a regression test. The review should ask which layer's guardrail failed: model, tool, policy or infrastructure.`,
+[`Pre-build the kill switches: per-tool disable, per-tenant disable, global read-only mode.`,
+ `Keep an immutable audit log of actions taken by agents so you can reverse or compensate.`,
+ `Practise with game days and red-team scenarios.`],
+`Having no way to stop the agent's side effects without a deploy.`);
+
+/* ===== Domain 9 · Deployment & production ===== */
+const C9 = 8;
+add(C9, `What does a reference architecture for a production Claude agent look like?`,
+`Put a trusted backend between clients and the model. The orchestrator owns the loop; a policy service owns authorisation and approvals; tools run in isolated services; state is durable; everything emits traces.`,
+[`Choose the runtime: custom Messages API loop or Tool Runner, Agent SDK on your infrastructure, or Managed Agents when the hosted sandbox fits.`,
+ `Keep API keys in a secret manager (or use workload identity federation) and never in client code or prompts.`,
+ `Long jobs go through a queue with checkpoints; interactive paths stream.`,
+ `CI runs unit, contract and offline evals; CD does staging, canary, progressive rollout and rollback.`],
+`Letting the browser or mobile app call the model directly with an embedded key.`,
+[`Reference topology`,
+`Client -> API Gateway / OIDC -> Agent Orchestrator
+              |- Policy + Approval service (authz, HITL, budgets)
+              |- Claude API | Agent SDK | Managed Agents
+              |- MCP Gateway -> CRM / ERP / Knowledge (user-scoped tokens)
+              |- Retrieval service -> ACL filter -> BM25 + vectors -> rerank
+              |- Durable state + queue + checkpoints
+              '- Telemetry -> traces / metrics / audit store
+
+CI : lint -> unit + contract tests -> offline evals -> security scan
+CD : staging -> smoke evals -> canary -> progressive rollout -> rollback`]);
+
+add(C9, `How do you design a scalable agent service?`,
+`Stateless API workers in front of durable session and task state; asynchronous queues for long-running work; bounded concurrency and per-tenant quotas; model calls separated from tool services; workloads isolated by risk. Apply backpressure when the provider or a downstream system saturates.`,
+[`Idempotent, resumable tasks so a worker crash costs seconds, not the job.`,
+ `Single requests on hard problems with the strongest models can run for minutes: plan timeouts, streaming and progress UX accordingly.`,
+ `Isolate noisy tenants and autonomous batch work from interactive traffic.`],
+`Holding conversation state in worker memory. A deploy or crash loses user sessions.`);
+
+add(C9, `How do you handle rate limits and backpressure?`,
+`Use bounded queues, concurrency limits, prioritisation, and exponential backoff with jitter. Read the response headers (<code>retry-after</code> and the rate-limit headers) rather than guessing, and distinguish 429 (your limits) from 5xx or overloaded errors. Return a job ID or retryable status to clients rather than holding connections open.`,
+[`SDK auto-retry covers brief spikes; sustained load needs queue-level control.`,
+ `Fast mode (where available) has its own, separate rate limit.`,
+ `Use the Batch API for non-urgent work to keep interactive quota free.`],
+`Letting every worker retry independently; synchronised retries amplify the outage.`);
+
+add(C9, `How do you manage cost at scale?`,
+`Measure <b>cost per successful task</b>. Apply levers in order: free wins first (prompt caching, trimming context and tool results, loop hygiene, Batch API), then tradeoffs (effort, model choice, routing, budgets), each validated against your eval before and after.`,
+[`<b>Prompt caching</b>: cache reads cost about 0.1x base input price; writes cost more (about 1.25x for the 5-minute TTL).`,
+ `<b>Batch API</b>: roughly 50% discount for asynchronous work that tolerates delay.`,
+ `Lower effort or a smaller model for routes where quality holds; route by task, not globally.`,
+ `Count tokens, set per-tenant budgets, alert on anomalies, and cap tool-call and turn counts.`],
+`Cutting model tier across the board to save money and discovering the retry and escalation costs wiped out the saving.`);
+
+add(C9, `What is prompt caching and how do you use it well?`,
+`Caching is a <b>prefix match</b>: the render order is tools, then system, then messages, and any byte change in the prefix invalidates everything after it. Put stable content first and volatile content (timestamps, per-request IDs, the user's question) after the last breakpoint. Use top-level <code>cache_control: {"type":"ephemeral"}</code> for automatic placement or mark blocks yourself (max 4 breakpoints); default TTL is 5 minutes with a 1-hour option.`,
+[`There is a model-dependent minimum cacheable length (roughly 512 to 4,096 tokens); shorter prefixes silently won't cache.`,
+ `Verify with <code>usage.cache_read_input_tokens</code>. Zero across repeated identical-prefix calls means a silent invalidator: a datetime in the system prompt, unsorted JSON, a changing tool list or switching models/effort mid-conversation.`,
+ `Newer models let you append mid-conversation <code>system</code> messages and per-message effort without busting the cached history.`],
+`Putting the current time at the top of the system prompt and wondering why the hit rate is 0%.`,
+[`Python · cache a large stable prefix`,
+`resp = client.messages.create(
+    model="claude-opus-5-5", max_tokens=16000,
+    system=[{"type": "text", "text": POLICY_MANUAL,           # stable, long
+             "cache_control": {"type": "ephemeral", "ttl": "1h"}}],
+    messages=[{"role": "user", "content": question}],        # volatile, after prefix
+)
+u = resp.usage
+print(u.cache_creation_input_tokens, u.cache_read_input_tokens, u.input_tokens)`]);
+
+add(C9, `How do you design secure deployment environments?`,
+`Network segmentation and private connectivity where offered, secrets in a manager, least-privilege IAM, encryption in transit and at rest, tenant isolation, and sandboxed execution with restricted egress for anything that runs code. Settle data residency, retention and provider terms before sending regulated data.`,
+[`Check model-specific data requirements: some of the newest models are not available under zero data retention unless expressly authorised, so confirm retention terms during selection.`,
+ `The <code>inference_geo</code> parameter and regional cloud endpoints address residency questions; verify support for your model and platform.`,
+ `Use workload identity federation for short-lived credentials instead of long-lived keys.`,
+ `Redact before logging; separate the audit store from the debug store.`],
+`Discovering at launch that your data-retention agreement excludes the model you built on.`);
+
+add(C9, `How do you deploy agents through CI/CD?`,
+`Version prompts, schemas, tools, skills, MCP configs and agent definitions in the repo. CI: lint, unit and contract tests, offline evals, security scans, secret scanning. CD: staging with smoke evals, canary with live monitoring, progressive rollout, automatic rollback on threshold breaches.`,
+[`For Managed Agents, keep agent and environment definitions as files and sync them with the CLI (<code>ant apply</code>); your code only creates sessions.`,
+ `Pin model IDs, SDK versions and tool schema hashes; upgrade deliberately.`,
+ `Feature-flag new capabilities and keep a deterministic fallback path.`],
+`Treating a prompt edit as a config tweak that bypasses review.`);
+
+add(C9, `How do you support human-in-the-loop operations at scale?`,
+`Build an approval service: authenticated reviewer identity, a clear action preview, policy context, expiry, and an audit record. The agent pauses with its state persisted, resumes on approval, and re-validates because underlying data may have changed. Support reject, modify and escalate.`,
+[`Tier by risk: auto-approve low risk with sampling audits, require single approval for medium, dual control for high.`,
+ `Measure reviewer load, time to approve and override rate; a very high approval rate suggests the gate is noise, a very low one suggests the agent is mis-calibrated.`],
+`Approvals that don't bind to the exact payload, so the approved action and the executed action can differ.`);
+
+add(C9, `How do you design disaster recovery and graceful degradation?`,
+`Persist task state, checkpoints, operation IDs and audit events outside ephemeral workers; make tools idempotent and resumable; define RTO and RPO; and decide in advance what happens during provider outages, model deprecation or quota exhaustion.`,
+[`Fallback models must be pre-approved for the data class and pre-evaluated; caches don't transfer between models.`,
+ `Have a degraded mode: read-only answers, queue-and-notify, or manual runbooks for critical processes.`,
+ `Exercise failover on a schedule; untested DR is a hypothesis.`],
+`Planning for the model API being down but not for your own queue or vector store being down.`);
+
+add(C9, `How do you choose between the Anthropic API, Amazon Bedrock, Google Vertex AI and Microsoft Foundry?`,
+`Compare model availability, <b>feature parity</b>, data residency, identity integration, procurement, quotas, support and cost. Not every beta feature is on every platform on day one (for example Managed Agents, Batches, Files, fast mode and some server tools vary), so maintain a capability matrix and test the exact deployment path.`,
+[`Use the platform's dedicated SDK client (Bedrock Mantle client, Vertex client, Foundry client) rather than overriding the base URL on the first-party client.`,
+ `Model IDs differ by platform (Bedrock uses an <code>anthropic.</code> prefix; Vertex dated models use <code>@</code>).`,
+ `Where refusal fallbacks are not server-side, use the SDK's client-side fallback middleware.`,
+ `Anthropic-operated options (including Claude Platform on AWS and Claude Models on Google Cloud) offer closer feature parity if procurement needs a cloud marketplace.`],
+`Prototyping on the first-party API with a feature the target cloud doesn't offer yet.`);
+
+/* ===== Domain 10 · Principal architect scenarios ===== */
+const C10 = 9;
+add(C10, `Design an enterprise support agent for millions of customers.`,
+`Authenticated channel gateway; identity resolution; an entitlement and policy service; retrieval over approved knowledge with ACLs; narrow, user-scoped CRM tools; separate read and write paths; confirmation for account changes; full audit. Deterministic workflows handle the high-volume, low-ambiguity intents; the agent handles interpretation and long-tail cases.`,
+[`Triage with a small model; escalate complex or high-risk cases to a stronger model; cache the stable policy prefix.`,
+ `Success metrics: resolution rate, escalation quality, policy compliance, CSAT, p95 latency, <b>cost per resolved case</b>.`,
+ `Launch by intent cohort behind flags with shadow mode first; keep a human fallback and kill switches.`,
+ `Threats: cross-customer data leakage, injection through customer messages, social engineering for account takeover. Test them explicitly.`],
+`Starting with a single do-everything agent and unrestricted CRM access.`,
+[`ADR template`,
+`# ADR: Agent vs deterministic workflow
+## Context      user goal, volume, SLA, data class, risk
+## Options      deterministic service | bounded agent | hybrid
+## Decision     selected option and why
+## Controls     authz, tool allowlist, approvals, budgets, audit
+## Evaluation   task success, policy compliance, cost/task, p95
+## Rollout      cohorts, canary thresholds, rollback trigger
+## Risks        residual risks, owner, mitigation`]);
+
+add(C10, `Your agent repeatedly calls the same API and never finishes. What do you do?`,
+`Read the trace before changing anything. Usually the tool result is ambiguous, truncated or an error the model can't act on, so it repeats the call. Fix the contract, then add structural guards.`,
+[`Immediate containment: max turns, tool-call budget, repeated-fingerprint detection, per-tool timeout, no-progress breaker; return a useful partial result and escalate.`,
+ `Root cause: improve the error message and result shape; add an explicit completion signal; check for stale state or an idempotency bug that makes success look like failure.`,
+ `Add the trace as a regression eval and alert on guard trips.`,
+ `Bigger context or a bigger model is not the first fix.`],
+`Raising the turn limit. That turns a loop into an expensive loop.`);
+
+add(C10, `Your agent confidently picks the wrong tool. How do you fix it?`,
+`Diagnose from traces whether descriptions overlap, the tool set is too large, or the task is under-specified. Then fix the interface, not just the prompt.`,
+[`Merge or rename overlapping tools; rewrite descriptions with when-to-use and when-not-to-use; reduce the visible set by task and identity (or use tool search).`,
+ `Use strict schemas, validation and, for high-risk operations, deterministic routing or approval.`,
+ `Add tool-selection evals including negatives, and compare effort levels and models on that eval.`],
+`Adding "ALWAYS use get_order, NEVER use search_order" to the prompt without touching the overlapping descriptions.`);
+
+add(C10, `Design a multi-agent research and report-generation system.`,
+`A lead agent plans and scales effort to query complexity; parallel subagents with clean contexts research independent threads using search and fetch tools; a verification stage checks claims against sources; a citation or synthesis step writes the report; an evaluator flags unsupported claims before publishing.`,
+[`Give each subagent an objective, output format, sources and boundaries. Anthropic's own research system found vague briefs cause duplicated work.`,
+ `Store findings externally (files, DB) and pass references, so the lead's context isn't flooded.`,
+ `Enforce source allowlists, token and time budgets, and deadlines. Expect roughly an order of magnitude more tokens than chat, so reserve it for high-value questions.`,
+ `Evaluate outcomes with rubrics (accuracy, citation quality, completeness, source quality) and spot-check manually.`],
+`Parallelising everything. Interdependent steps and shared state favour a single agent or a chain.`);
+
+add(C10, `How would you migrate a monolithic chatbot to an agent architecture?`,
+`Inventory intents, integrations, SLAs, data classes and failure modes. Extract business logic and authorisation into services; expose narrow tools; add model-driven reasoning only where flexibility pays off. Migrate by intent cohort behind flags, in shadow mode first, comparing outcomes, and keep the old path as a fallback until the metrics justify retirement.`,
+[`Strangler-fig pattern: route a growing slice of traffic to the new path.`,
+ `Build the eval set from historical conversations before the migration, not after.`,
+ `Re-baseline prompts for the target model; don't port prompts verbatim from the old system.`],
+`Big-bang cutover with no comparable baseline.`);
+
+add(C10, `How do you govern agent access to customer data?`,
+`Enforce row, object and field-level access in the data service using the authenticated user's identity, not in the prompt. Minimise returned fields, filter retrieval by ACL before content reaches the model, log access, apply retention and deletion policy, and test for cross-tenant leakage and privilege escalation, including indirect injection.`,
+[`Short-lived, audience-scoped tokens propagated end to end; no shared super-user service accounts for agents.`,
+ `Classify data and bind each class to approved models, regions and tools.`,
+ `Run regular access reviews of agent identities as you would for service accounts.`],
+`A "read_customer" tool that returns the full record to every authenticated agent.`);
+
+add(C10, `A new model improves quality but costs more per token. What is your decision process?`,
+`Segment by task and risk and measure <b>cost per successful outcome</b>, not price per token. Before adopting a more expensive tier, test the cheaper levers: effort on the existing model, prompt caching, fewer tool calls and a cascade only where the eval shows it pays. Newer models also use different tokenizers, so re-baseline token counts.`,
+[`Route only the hard or high-value slice to the premium model; keep routine work on cheaper tiers if the eval holds.`,
+ `Look at tail cases: if the premium model removes a costly failure class (escalations, rework), the unit economics may flip.`,
+ `Canary, watch cost and quality per cohort, and keep rollback ready.`],
+`Optimising the aggregate bill while degrading a small cohort that drives most business risk.`);
+
+add(C10, `How would you explain agent risk to an executive risk committee?`,
+`Present a risk register: data disclosure, unauthorised action, hallucination in consequential outputs, bias, availability, vendor dependency, cost overrun and auditability. Map each risk to preventive, detective and corrective controls with owners and residual risk, and evidence it with red-team results, evals and incident drills.`,
+[`Frame in terms they own: blast radius, reversibility, and approval thresholds per action class.`,
+ `Show the control stack: identity and least privilege, sandboxing, policy engine, human approval, monitoring, kill switches.`,
+ `Be explicit about what you do not know yet and how you will learn it (pilots, shadow mode).`],
+`Leading with model capabilities rather than control effectiveness and residual risk.`);
+
+add(C10, `How do you decide between an agent and deterministic automation?`,
+`Use deterministic code for stable, well-specified processes with predictable inputs and actions. Use an agent when interpretation, unstructured evidence or dynamic planning is truly required, and when errors are detectable and recoverable. Most strong designs are hybrid: a state machine around bounded model decisions, with policy enforced outside the model.`,
+[`Anthropic's four checks: <b>complexity</b> (multi-step, hard to specify), <b>value</b> (justifies cost and latency), <b>viability</b> (the model can do it), <b>cost of error</b> (can you catch and recover).`,
+ `If any answer is no, prefer a workflow or a single call.`,
+ `Re-evaluate as models improve; scaffolding that was necessary a year ago may now be dead weight.`],
+`Agent-washing a cron job.`);
+
+add(C10, `What distinguishes a Principal-level Claude architect from an advanced prompt engineer?`,
+`Ownership of outcomes across systems rather than the quality of a prompt. They frame the business problem, choose the simplest adequate design, set the contracts (tools, context, outputs), define security and data boundaries, prove fitness with evals, run it reliably and economically, and raise the capability of the teams around them.`,
+[`Makes explicit trade-offs (quality, latency, cost, risk) and records them in ADRs.`,
+ `Sets standards and paved roads: templates, baselines, eval harnesses, review checklists.`,
+ `Quantifies: cost per task, p95, violation rate, incident MTTR, adoption.`,
+ `Knows what not to build, and can explain it to engineers, security and executives in their own language.`],
+`Demoing impressive happy-path behaviour with no evidence about failure rates, cost or controls.`);
+
+const SOURCES=[
+["Claude Platform docs · API and SDKs","https://platform.claude.com/docs"],
+["Claude Code docs","https://code.claude.com/docs"],
+["Model Context Protocol · specification","https://modelcontextprotocol.io/specification"],
+["Anthropic Engineering · Building effective agents","https://www.anthropic.com/engineering/building-effective-agents"],
+["Anthropic Engineering · Writing effective tools for agents","https://www.anthropic.com/engineering/writing-tools-for-agents"],
+["Anthropic Engineering · Effective context engineering for AI agents","https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"],
+["Anthropic Engineering · How we built our multi-agent research system","https://www.anthropic.com/engineering/multi-agent-research-system"],
+["Anthropic Engineering · Claude Code best practices","https://www.anthropic.com/engineering/claude-code-best-practices"],
+["Anthropic · Introducing Contextual Retrieval","https://www.anthropic.com/news/contextual-retrieval"]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const done=new Set(store.get("cap-done",[])),flag=new Set(store.get("cap-flag",[]));
+const strip=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent};
+ITEMS.forEach(x=>{x.text=(x.q+" "+strip(x.a)+" "+x.pts.map(strip).join(" ")+" "+strip(x.trap)+" "+(x.code?x.code[0]+" "+x.code[1]:"")+" "+CATS[x.cat][0]).toLowerCase()});
+const total=ITEMS.length;
+$("codeCount").textContent=ITEMS.filter(x=>x.code).length;
+/* theme */
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t)}
+applyTheme(store.get("cap-theme","auto"));
+$("theme").onclick=()=>{const cur=document.documentElement.getAttribute("data-theme");const dark=cur==="dark"||(cur==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);const n=dark?"light":"dark";applyTheme(n);store.set("cap-theme",n)};
+/* tabs */
+function showTab(t){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+t));if(t==="practice"&&!fc.cur)nextCard();window.scrollTo({top:document.querySelector(".hero").offsetHeight>0?0:0})}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+/* domain controls */
+const dsel=$("domain"),fsel=$("fcDomain");
+[dsel,fsel].forEach(s=>{s.innerHTML='<option value="all">All 10 domains</option>'+CATS.map((c,i)=>`<option value="${i}">${String(i+1).padStart(2,"0")} · ${esc(c[0])}</option>`).join("")});
+const nav=$("nav");
+function buildNav(){nav.innerHTML=`<button class="dom" data-d="all"><span class="n">∗</span><span class="t">All domains</span><span class="c">${total}</span></button>`+CATS.map((c,i)=>{const n=ITEMS.filter(x=>x.cat===i),d=n.filter(x=>done.has(x.id)).length;return `<button class="dom" data-d="${i}"><span class="n">${i+1}</span><span class="t">${esc(c[0])}</span><span class="c">${d}/${n.length}</span></button>`}).join("");nav.querySelectorAll(".dom").forEach(b=>b.onclick=()=>{dsel.value=b.dataset.d;render()})}
+function saveProg(){store.set("cap-done",[...done]);store.set("cap-flag",[...flag]);const pct=Math.round(done.size/total*100);$("revCount").textContent=`${done.size} / ${total}`;$("revBar").style.width=pct+"%";$("heroReviewed").textContent=pct+"%";buildNav();syncNav()}
+function syncNav(){nav.querySelectorAll(".dom").forEach(b=>b.classList.toggle("active",b.dataset.d===dsel.value))}
+/* render */
+function card(x){
+  const code=x.code?`<div class="code"><div class="ct"><span>${esc(x.code[0])}</span><button class="cp" type="button">Copy</button></div><pre><code>${esc(x.code[1])}</code></pre></div>`:"";
+  return `<article class="qa${flag.has(x.id)?" flag":""}" id="q${x.id}"><div class="qh" role="button" tabindex="0" aria-expanded="false"><span class="qn">${String(x.id).padStart(2,"0")}</span><span class="qt">${esc(x.q)}</span><span class="qm"><label class="chk" title="Flag for revision"><input type="checkbox" data-flag="${x.id}" ${flag.has(x.id)?"checked":""}><span>⚑</span></label><label class="chk" title="Mark reviewed"><input type="checkbox" data-done="${x.id}" ${done.has(x.id)?"checked":""}><span>Reviewed</span></label><span class="chev">⌄</span></span></div>
+  <div class="ans"><p class="lede">${x.a}</p>${x.pts.length?`<div class="lbl">Go deeper</div><ul>${x.pts.map(p=>`<li>${p}</li>`).join("")}</ul>`:""}${x.trap?`<div class="trap"><b>Classic mistake</b>${x.trap}</div>`:""}${code}<div class="perma"><a href="#q${x.id}">Link to this question</a></div></div></article>`}
+function render(){
+  const q=$("search").value.toLowerCase().trim(),d=dsel.value,ofl=$("onlyFlag").checked,hd=$("hideDone").checked;
+  const list=ITEMS.filter(x=>(d==="all"||x.cat===+d)&&(!q||q.split(/\s+/).every(w=>x.text.includes(w)))&&(!ofl||flag.has(x.id))&&(!hd||!done.has(x.id)));
+  let h="",last=-1;
+  list.forEach(x=>{if(x.cat!==last){last=x.cat;h+=`<div class="dhead"><h2>${String(x.cat+1).padStart(2,"0")} · ${esc(CATS[x.cat][0])}</h2><p>${esc(CATS[x.cat][1])}</p></div>`}h+=card(x)});
+  $("list").innerHTML=h||'<div class="empty">No questions match. Clear the search or choose another domain.</div>';
+  syncNav();
+}
+$("list").addEventListener("click",e=>{
+  const cp=e.target.closest(".cp");if(cp){const t=cp.closest(".code").querySelector("code").innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{cp.textContent="Copied";setTimeout(()=>cp.textContent="Copy",1200)}).catch(()=>{cp.textContent="Select to copy"});return}
+  if(e.target.closest(".chk"))return;
+  const h=e.target.closest(".qh");if(h){const a=h.parentElement;a.classList.toggle("open");h.setAttribute("aria-expanded",a.classList.contains("open"))}});
+$("list").addEventListener("keydown",e=>{const h=e.target.closest&&e.target.closest(".qh");if(h&&e.target===h&&(e.key==="Enter"||e.key===" ")){e.preventDefault();h.click()}});
+$("list").addEventListener("change",e=>{const t=e.target;if(t.dataset.done){const id=+t.dataset.done;t.checked?done.add(id):done.delete(id);saveProg()}if(t.dataset.flag){const id=+t.dataset.flag;t.checked?flag.add(id):flag.delete(id);t.closest(".qa").classList.toggle("flag",t.checked);saveProg()}});
+["search","onlyFlag","hideDone"].forEach(i=>$(i).addEventListener(i==="search"?"input":"change",render));
+dsel.addEventListener("change",render);
+$("expand").onclick=()=>document.querySelectorAll(".qa").forEach(a=>{a.classList.add("open");a.querySelector(".qh").setAttribute("aria-expanded","true")});
+$("collapse").onclick=()=>document.querySelectorAll(".qa").forEach(a=>{a.classList.remove("open");a.querySelector(".qh").setAttribute("aria-expanded","false")});
+$("print").onclick=()=>{$("expand").click();window.print()};
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();showTab("qa");$("search").focus()}});
+/* deep link */
+function openHash(){const m=location.hash.match(/^#q(\d+)$/);if(!m)return;dsel.value="all";$("search").value="";render();const el=$("q"+m[1]);if(el){el.classList.add("open");el.querySelector(".qh").setAttribute("aria-expanded","true");el.scrollIntoView()}}
+/* practice */
+const fc={cur:null,rev:false};
+function pool(){const d=fsel.value;let p=ITEMS.filter(x=>(d==="all"||x.cat===+d));const pr=p.filter(x=>!done.has(x.id)||flag.has(x.id));return pr.length?pr:p}
+function nextCard(){const p=pool().filter(x=>!fc.cur||x.id!==fc.cur.id);const pickFrom=p.length?p:pool();fc.cur=pickFrom[Math.floor(Math.random()*pickFrom.length)];fc.rev=false;paintCard()}
+function paintCard(){const x=fc.cur;if(!x)return;$("flash").classList.remove("rev");$("fcCat").textContent=`${String(x.cat+1).padStart(2,"0")} · ${CATS[x.cat][0]}`;$("fcMeta").textContent=`Q${x.id}${done.has(x.id)?" · reviewed":""}${flag.has(x.id)?" · flagged":""}`;$("fcQ").textContent=x.q;
+  $("fcBack").innerHTML=`<p class="lede">${x.a}</p>${x.pts.length?`<ul>${x.pts.map(p=>`<li>${p}</li>`).join("")}</ul>`:""}${x.trap?`<div class="trap"><b>Classic mistake</b>${x.trap}</div>`:""}`;
+  $("fcReveal").style.display="";$("fcGot").style.display="none";$("fcRev").style.display="none"}
+$("fcReveal").onclick=()=>{$("flash").classList.add("rev");$("fcReveal").style.display="none";$("fcGot").style.display="";$("fcRev").style.display=""};
+$("fcGot").onclick=()=>{done.add(fc.cur.id);flag.delete(fc.cur.id);saveProg();render();nextCard()};
+$("fcRev").onclick=()=>{flag.add(fc.cur.id);done.delete(fc.cur.id);saveProg();render();nextCard()};
+$("fcSkip").onclick=nextCard;fsel.onchange=()=>{fc.cur=null;nextCard()};
+$("fcReset").onclick=()=>{if(confirm("Clear all reviewed and flagged marks?")){done.clear();flag.clear();saveProg();render();fc.cur=null;nextCard()}};
+/* study links */
+const A="Anthropic",SP="Spec",RP="Repo",CM="Community",RS="Research";
+const EA="https://www.anthropic.com/research/",PD="https://platform.claude.com/docs/en/",CC="https://code.claude.com/docs/en/";
+const LINKS=[
+{id:"foundations",t:"Models, API & prompting",d:"Domains 1, 7",s:"The Messages API, thinking and effort, structured outputs, streaming, caching and prompt design.",l:[
+ ["Claude Platform docs (home)",PD.replace("/en/","/"),A,"Entry point: models, API reference, features, release notes."],
+ ["Models overview",PD+"models/overview",A,"Current IDs, context windows, output limits. Re-check before every interview."],
+ ["Prompt engineering overview",PD+"build-with-claude/prompt-engineering/overview",A,"Clear/direct prompts, XML tags, examples, long-context placement, chaining."],
+ ["Structured outputs",PD+"build-with-claude/structured-outputs",A,"<code>output_config.format</code>, <code>parse()</code>, and edge cases."],
+ ["Prompt caching",PD+"build-with-claude/prompt-caching",A,"Prefix rules, TTLs, breakpoints, and how to verify cache hits."],
+ ["Extended / adaptive thinking",PD+"build-with-claude/extended-thinking",A,"Thinking and effort controls, display modes, block handling."],
+ ["Batch processing",PD+"build-with-claude/batch-processing",A,"Asynchronous bulk jobs at reduced cost."],
+ ["Token counting",PD+"build-with-claude/token-counting",A,"Estimate before you send; re-baseline on model change."],
+ ["Anthropic SDKs, CLI and libraries",PD+"cli-sdks-libraries/overview",A,"Python, TypeScript, Java, Go, Ruby, C#, PHP clients."],
+ ["Claude Cookbooks","https://github.com/anthropics/claude-cookbooks",RP,"Runnable notebooks: tool use, RAG, evals, agents, caching."],
+ ["Anthropic courses (GitHub)","https://github.com/anthropics/courses",RP,"API fundamentals, prompt engineering tutorial, tool use, evaluations."],
+ ["Anthropic Academy","https://anthropic.skilljar.com/",A,"Free official courses on the API, Claude Code and MCP."]]},
+{id:"rag",t:"RAG & retrieval",d:"Domains 4, 8",s:"Chunking, hybrid search, reranking, citations, grounding and measuring retrieval separately from generation.",l:[
+ ["Introducing Contextual Retrieval","https://www.anthropic.com/research/contextual-retrieval",A,"Context-augmented chunks + BM25 + reranking; the canonical Anthropic RAG post."],
+ ["Citations",PD+"build-with-claude/citations",A,"Source-linked claims from documents; limits with structured outputs."],
+ ["Search results content blocks",PD+"build-with-claude/search-results",A,"Feed your own retrieval results with native citation support."],
+ ["PDF support",PD+"build-with-claude/pdf-support",A,"Native PDF input, page limits, when to pre-process instead."],
+ ["Files API",PD+"build-with-claude/files",A,"Upload once, reference many times."],
+ ["Embeddings guidance",PD+"build-with-claude/embeddings",A,"Claude does not produce embeddings; options and Voyage AI recommendation."],
+ ["Voyage AI docs","https://docs.voyageai.com/",CM,"Embedding and reranking models commonly paired with Claude."],
+ ["RAGAS metrics","https://docs.ragas.io/",CM,"Faithfulness, context precision/recall and other RAG eval metrics."],
+ ["Retrieval-Augmented Generation (Lewis et al.)","https://arxiv.org/abs/2005.11401",RS,"The original RAG paper."],
+ ["Lost in the Middle","https://arxiv.org/abs/2307.03172",RS,"Why position matters in long contexts; motivates ordering and testing."]]},
+{id:"mcp",t:"Model Context Protocol (MCP)",d:"Domain 6",s:"Protocol architecture, transports, authorisation, server design, security and gateways.",l:[
+ ["MCP introduction","https://modelcontextprotocol.io/docs/getting-started/intro",SP,"What MCP is, hosts/clients/servers, the ecosystem."],
+ ["MCP specification","https://modelcontextprotocol.io/specification",SP,"Normative spec; read tools, resources, prompts, sampling, roots, elicitation."],
+ ["Spec: transports (2025-06-18)","https://modelcontextprotocol.io/specification/2025-06-18/basic/transports",SP,"stdio and Streamable HTTP details."],
+ ["Spec: authorization (2025-06-18)","https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization",SP,"OAuth 2.1, protected-resource metadata, resource indicators."],
+ ["Spec: tools","https://modelcontextprotocol.io/specification/2025-06-18/server/tools",SP,"Tool definitions, annotations, structured output."],
+ ["MCP in Claude Code",CC+"mcp",A,"Scopes, <code>claude mcp add</code>, <code>.mcp.json</code>, auth, managed config."],
+ ["MCP connector (Claude API)",PD+"agents-and-tools/mcp-connector",A,"Anthropic-side remote MCP via <code>mcp_servers</code> + <code>mcp_toolset</code>."],
+ ["Code execution with MCP",EA+"code-execution-with-mcp",A,"Reducing tool-definition and result token cost by calling tools from code."],
+ ["Announcing MCP","https://www.anthropic.com/news/model-context-protocol",A,"Original motivation and design goals."],
+ ["MCP GitHub organisation","https://github.com/modelcontextprotocol",RP,"Reference servers, TypeScript/Python SDKs, MCP Inspector."],
+ ["MCP Inspector","https://github.com/modelcontextprotocol/inspector",RP,"Interactive tool for testing and debugging servers."]]},
+{id:"memory",t:"Context engineering & memory",d:"Domain 4",s:"Curating context, compaction, context editing, the memory tool and long-running agent state.",l:[
+ ["Effective context engineering for AI agents",EA+"effective-context-engineering-for-ai-agents",A,"Context rot, just-in-time retrieval, compaction, notes, sub-agents."],
+ ["Context windows",PD+"build-with-claude/context-windows",A,"Limits, awareness, and how thinking counts toward context."],
+ ["Memory tool",PD+"agents-and-tools/tool-use/memory-tool",A,"Client-side <code>/memories</code> store, commands and security notes."],
+ ["Context editing",PD+"build-with-claude/context-editing",A,"Clearing stale tool results and thinking blocks."],
+ ["Compaction",PD+"build-with-claude/compaction",A,"Server-side summarisation for long conversations."],
+ ["Effective harnesses for long-running agents",EA+"effective-harnesses-for-long-running-agents",A,"Progress files, checkpoints, handoffs across context windows."],
+ ["Claude Code memory (CLAUDE.md)",CC+"memory",A,"Hierarchy, imports, <code>/memory</code>."],
+ ["Managed Agents quickstart",PD+"managed-agents/quickstart",A,"Hosted sessions with a managed sandbox (beta); memory stores are covered in the Managed Agents docs."]]},
+{id:"agents",t:"Agent patterns & orchestration",d:"Domain 3, 10",s:"Workflows vs agents, orchestrator-workers, multi-agent trade-offs and design principles.",l:[
+ ["Building effective agents",EA+"building-effective-agents",A,"Chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser."],
+ ["How we built our multi-agent research system",EA+"multi-agent-research-system",A,"Real architecture, token economics, prompting lessons, eval approach."],
+ ["Writing effective tools for agents",EA+"writing-tools-for-agents",A,"Tool design, consolidation, namespacing, evaluating with transcripts."],
+ ["Building agents with the Claude Agent SDK","https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk",A,"Gather context, act, verify loop and SDK design."],
+ ["Demystifying evals for AI agents",EA+"demystifying-evals-for-ai-agents",A,"How to grade agents: code, model and human graders; trial design."],
+ ["Agent SDK documentation","https://code.claude.com/docs/en/agent-sdk",A,"Claude Code as a library: tools, hooks, subagents, sessions."],
+ ["Managed Agents: agent setup",PD+"managed-agents/agent-setup",A,"Agents, environments, sessions, vaults, outcomes."],
+ ["Tool use overview",PD+"agents-and-tools/tool-use/overview",A,"Client vs server tools, loops, parallel calls, tool choice."],
+ ["12-Factor Agents","https://github.com/humanlayer/12-factor-agents",CM,"Opinionated production principles: own your prompts, context and control flow."],
+ ["ReAct: Reasoning and Acting","https://arxiv.org/abs/2210.03629",RS,"Foundational interleaved reasoning and tool-use paper."]]},
+{id:"claudecode",t:"Claude Code, skills & subagents",d:"Domains 2, 3",s:"Configuration, permissions, hooks, skills, subagents, plugins, CI and enterprise rollout.",l:[
+ ["Claude Code documentation",CC+"overview",A,"Start here: install, workflows, reference."],
+ ["Claude Code best practices",CC+"best-practices",A,"Plan first, verify loops, context hygiene, parallel sessions."],
+ ["Settings and precedence",CC+"settings",A,"Scopes, managed policy, env, permissions."],
+ ["Permissions / IAM",CC+"iam",A,"Allow/ask/deny rules and modes."],
+ ["Hooks reference",CC+"hooks",A,"Events, input JSON, exit codes, decision control."],
+ ["Subagents",CC+"sub-agents",A,"Definition files, tools, models, delegation."],
+ ["Agent Skills",CC+"skills",A,"SKILL.md format and progressive disclosure."],
+ ["Equipping agents with Agent Skills",EA+"equipping-agents-for-the-real-world-with-agent-skills",A,"Design rationale behind skills."],
+ ["Official skills repository","https://github.com/anthropics/skills",RP,"Example skills to read and adapt."],
+ ["Plugins and marketplaces",CC+"plugins",A,"Package and distribute commands, agents, skills, hooks, MCP."],
+ ["Security",CC+"security",A,"Sandboxing, prompt-injection protections, safeguards."],
+ ["GitHub Actions / headless",CC+"github-actions",A,"CI integration; pair with headless <code>claude -p</code> docs."],
+ ["Claude Code on GitHub","https://github.com/anthropics/claude-code",RP,"Issues, changelog, examples."]]},
+{id:"eval",t:"Evals, testing & observability",d:"Domain 8",s:"Building golden sets, grading, regression gates and tracing.",l:[
+ ["Define success criteria and develop tests",PD+"test-and-evaluate/develop-tests",A,"Eval design, grading methods, LLM-as-judge guidance."],
+ ["Reduce hallucinations",PD+"test-and-evaluate/strengthen-guardrails/reduce-hallucinations",A,"Quotes, citations, abstention, verification techniques."],
+ ["Demystifying evals for AI agents",EA+"demystifying-evals-for-ai-agents",A,"Agent-specific evaluation practice."],
+ ["Claude Cookbooks: evaluation notebooks","https://github.com/anthropics/claude-cookbooks/tree/main/misc",RP,"Worked examples of building and running evals."],
+ ["OpenTelemetry docs","https://opentelemetry.io/docs/",CM,"Tracing standard used by SDK and Claude Code telemetry."],
+ ["Judging LLM-as-a-Judge (Zheng et al.)","https://arxiv.org/abs/2306.05685",RS,"Strengths and biases of model graders."]]},
+{id:"security",t:"Security, safety & governance",d:"Domains 4, 5, 6, 9, 10",s:"Prompt injection, least privilege, sandboxing, risk frameworks and compliance.",l:[
+ ["Mitigate jailbreaks and prompt injections",PD+"test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",A,"Screening, input validation, layered defences."],
+ ["The lethal trifecta (Simon Willison)","https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",CM,"The clearest mental model for agent data-exfiltration risk."],
+ ["OWASP Top 10 for LLM applications","https://genai.owasp.org/llm-top-10/",CM,"Standard risk taxonomy: injection, excessive agency, disclosure."],
+ ["NIST AI Risk Management Framework","https://www.nist.gov/itl/ai-risk-management-framework",CM,"Governance vocabulary for executive and audit conversations."],
+ ["Anthropic Trust Center","https://trust.anthropic.com/",A,"Compliance, certifications, security documentation."],
+ ["Claude Code security",CC+"security",A,"Product-level controls and sandbox model."]]},
+{id:"deploy",t:"Deployment, cost & platforms",d:"Domain 9",s:"Rate limits, scaling, cloud platforms, data residency and spend control.",l:[
+ ["Rate limits",PD+"api/rate-limits",A,"Tiers, headers, and backoff guidance."],
+ ["Errors",PD+"api/errors",A,"HTTP codes and retry semantics."],
+ ["Claude on Amazon Bedrock",PD+"build-with-claude/claude-on-amazon-bedrock-legacy",A,"Older-model Bedrock page; check docs for the current Mantle client and availability table."],
+ ["Claude on Google Cloud / Vertex AI",PD+"build-with-claude/claude-models-on-google-cloud/google-managed",A,"Setup, regions, model IDs."],
+ ["Claude in Microsoft Foundry",PD+"build-with-claude/claude-in-microsoft-foundry",A,"Setup and supported features."],
+ ["Pricing","https://claude.com/pricing",A,"Per-token rates, batch and caching multipliers."],
+ ["Usage and Cost Admin API",PD+"manage-claude/usage-cost-api",A,"Measure spend by workspace, model and key."],
+ ["Data usage and retention",PD+"manage-claude/data-residency",A,"Residency controls; confirm per-model retention terms."]]}
+];
+const lkSearch=$("lkSearch"),lkSrc=$("lkSrc");
+$("lkJump").innerHTML=LINKS.map(a=>`<a href="#lk-${a.id}">${esc(a.t)}</a>`).join("");
+$("lkJump").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();const el=document.getElementById(a.getAttribute("href").slice(1));if(el)el.scrollIntoView({behavior:"smooth"})});
+function renderLinks(){
+  const q=lkSearch.value.toLowerCase().trim(),src=lkSrc.value;let n=0;
+  const h=LINKS.map(a=>{
+    const rows=a.l.filter(r=>(src==="all"||r[2]===src)&&(!q||q.split(/\s+/).every(w=>(r[0]+" "+r[3]+" "+a.t+" "+a.s).toLowerCase().includes(w))));
+    if(!rows.length)return "";n+=rows.length;
+    return `<div class="card lkarea" id="lk-${a.id}"><h3>${esc(a.t)} <span class="pill">${esc(a.d)}</span></h3><p class="sub">${esc(a.s)}</p>${rows.map(r=>`<div class="lkrow"><a href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])} ↗</a><span class="tag ${r[2]}">${r[2]}</span><p>${r[3]}</p></div>`).join("")}</div>`}).join("");
+  $("lkList").innerHTML=h||'<div class="empty">No links match. Clear the filter or choose another source type.</div>';
+}
+lkSearch.addEventListener("input",renderLinks);lkSrc.addEventListener("change",renderLinks);renderLinks();
+/* sources */
+$("sources").innerHTML=SOURCES.map(s=>`<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join("");
+buildNav();saveProg();render();openHash();addEventListener("hashchange",openHash);
+</script>
+</body>
+</html>
